@@ -102,7 +102,8 @@ public sealed class Planter : ManufacturingDevice
                 {
                     return InteractionResult.Hide;
                 }
-                if (!ResourcesExistFor(ManufacturingTask.AllManufacturingRecipes[Recipes[0]]))
+                // A potato is its own seed, so the recipe's product is also its ingredient.
+                if (StockOnVessel(KeyHash.Make(Recipes[0])) == 0)
                 {
                     return InteractionResult.Disabled(DisabledReasonKind.NotEnoughResources, this);
                 }
