@@ -1,6 +1,6 @@
 id = "botany"
 name = "Torpedia Botany"
-version = "0.1.0"
+version = "0.1.1"
 author = "NitroEvil"
 description = "Planters that grow potatoes."
 assets = [
