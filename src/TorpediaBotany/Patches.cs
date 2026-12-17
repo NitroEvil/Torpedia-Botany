@@ -1,0 +1,228 @@
+using System.Reflection;
+using System.Reflection.Emit;
+using Brutal.Numerics;
+using HarmonyLib;
+using Torpedia;
+using Torpedia.Data;
+using Torpedia.Rendering;
+using Torpedia.Rendering.Lighting;
+using Torpedia.Ui;
+using Torpedia.Util;
+
+namespace TorpediaBotany;
+
+/// <summary>
+/// A planter with a growth under way counts as operated, so the base bench tick runs its recipe without crew.
+/// An idle planter does not, so it takes no heat or wear and reports no work.
+/// </summary>
+[HarmonyPatch(typeof(ManufacturingDevice), nameof(ManufacturingDevice.IsOperated), MethodType.Getter)]
+internal static class PlanterIsOperated
+{
+    private static void Postfix(ManufacturingDevice __instance, ref bool __result) =>
+        __result |= __instance is Planter { CurrentManufacturingTask: not null };
+}
+
+/// <summary>
+/// A bench asks haulers for its ingredients times the crafts left, which in Forever mode is every one aboard.
+/// A planter asks for one growth's worth at a time in every mode.
+/// </summary>
+[HarmonyPatch(typeof(ManufacturingDevice), nameof(ManufacturingDevice.GatherWanted))]
+internal static class OneSeedPerGrowth
+{
+    private static void Postfix(ManufacturingDevice __instance, KeyHash defHash, ref int __result)
+    {
+        if (__instance is not Planter || __result <= 0)
+        {
+            return;
+        }
+        int perGrowth = 0;
+        foreach (CraftingIngredient ingredient in __instance.CraftingInfo.IngredientsView)
+        {
+            if (ingredient.Def.Hash == defHash)
+            {
+                perGrowth += ingredient.Quantity;
+            }
+        }
+        __result = Math.Min(__result, Math.Max(0, perGrowth - __instance.CountStored(defHash)));
+    }
+}
+
+/// <summary>
+/// Labels a hand-planted planter's <see cref="Interaction.AddFuel"/> entry "Plant potato".
+/// </summary>
+[HarmonyPatch(typeof(GameStrings), nameof(GameStrings.FindGameStringFromEnum))]
+internal static class PlantPotatoLabel
+{
+    private static readonly GameString _plantPotato = GameString.GetOrCreate("Botany.PlantPotato", "Plant potato");
+
+    private static void Postfix(Interaction interaction, IInteractionTarget thing, ref GameString __result)
+    {
+        if (interaction == Interaction.AddFuel && thing is Planter { NoPowerDraw: true })
+        {
+            __result = _plantPotato;
+        }
+    }
+}
+
+/// <summary>
+/// The bench hover tooltip and the crafting body's "Now making" bar label progress as a percentage; for a planter
+/// they show <see cref="Planter.TimeLeft"/>. Both methods take the bench as their first argument.
+/// </summary>
+[HarmonyPatch]
+internal static class PlanterProgressText
+{
+    private static IEnumerable<MethodBase> TargetMethods() =>
+    [
+        AccessTools.Method(typeof(ManufacturingUi), nameof(ManufacturingUi.DrawCraftRow)),
+        AccessTools.Method(typeof(ManufacturingUi), "DrawNowMaking"),
+    ];
+
+    private static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions)
+    {
+        MethodInfo percent = typeof(SpanBuilder).GetMethods()
+            .Single(method => method.Name == nameof(SpanBuilder.AppendTemplate) && method.GetGenericArguments().Length == 1 && method.GetParameters().Length == 3 && method.GetParameters()[1].ParameterType.IsGenericParameter)
+            .MakeGenericMethod(typeof(int));
+        foreach (CodeInstruction instruction in instructions)
+        {
+            if (instruction.Calls(percent))
+            {
+                yield return new CodeInstruction(OpCodes.Ldarg_0);
+                yield return new CodeInstruction(OpCodes.Call, AccessTools.Method(typeof(PlanterProgressText), nameof(AppendProgress)));
+                continue;
+            }
+            yield return instruction;
+        }
+    }
+
+    private static void AppendProgress(ref SpanBuilder builder, ReadOnlySpan<char> template, int value, ReadOnlySpan<char> format, ManufacturingDevice device)
+    {
+        if (device is Planter planter)
+        {
+            builder.Append(planter.TimeLeft);
+        }
+        else
+        {
+            builder.AppendTemplate(template, value, format);
+        }
+    }
+}
+
+/// <summary>
+/// Every crafting window presentation passes through here; a planter gets the planter window instead.
+/// </summary>
+[HarmonyPatch(typeof(ManufacturingUi), "Present")]
+internal static class PlanterWindowInPlaceOfCrafting
+{
+    private static void Prefix(ref Thing? subject)
+    {
+        PlanterWindow.Present(subject as Planter);
+        if (subject is Planter)
+        {
+            subject = null;
+        }
+    }
+}
+
+/// <summary>
+/// A hand-planted planter's window is the top strip of the crafting body (input, now making, output) without the
+/// job queue: the body returns straight after drawing the strip for one.
+/// </summary>
+[HarmonyPatch(typeof(ManufacturingUi), nameof(ManufacturingUi.DrawBody))]
+internal static class StripOnlyForHandPlanted
+{
+    private static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions, ILGenerator generator)
+    {
+        MethodInfo drawStrip = AccessTools.Method(typeof(ManufacturingUi), "DrawStrip");
+        foreach (CodeInstruction instruction in instructions)
+        {
+            yield return instruction;
+            if (instruction.Calls(drawStrip))
+            {
+                Label queue = generator.DefineLabel();
+                yield return new CodeInstruction(OpCodes.Ldarg_0);
+                yield return new CodeInstruction(OpCodes.Call, AccessTools.Method(typeof(StripOnlyForHandPlanted), nameof(StripOnly)));
+                yield return new CodeInstruction(OpCodes.Brfalse, queue);
+                yield return new CodeInstruction(OpCodes.Ret);
+                yield return new CodeInstruction(OpCodes.Nop) { labels = [queue] };
+            }
+        }
+    }
+
+    private static bool StripOnly(ManufacturingDevice device) => device is Planter { NoPowerDraw: true };
+}
+
+/// <summary>
+/// While a bench has a job, it moves an output that is also an ingredient back into its inputs. A hand-planted
+/// planter's harvest stays in its output slot instead, so it is never planted again on its own.
+/// </summary>
+[HarmonyPatch(typeof(ManufacturingDevice), "SettleOutput")]
+internal static class HarvestStaysInOutput
+{
+    private static bool Prefix(ManufacturingDevice __instance) => __instance is not Planter { NoPowerDraw: true };
+}
+
+/// <summary>
+/// A finished craft credits <c>Operator.Persona</c> with a crafting stat; a planter has no operator, so the
+/// credit is skipped when there is none.
+/// </summary>
+[HarmonyPatch(typeof(ManufacturingDevice), nameof(ManufacturingDevice.OnDeviceTick))]
+internal static class CraftStatWithoutOperator
+{
+    private static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions)
+    {
+        MethodInfo persona = AccessTools.PropertyGetter(typeof(Human), nameof(Human.Persona));
+        MethodInfo addStat = AccessTools.Method(typeof(Persona), nameof(Persona.AddToCurrentStatValue));
+        foreach (CodeInstruction instruction in instructions)
+        {
+            if (instruction.Calls(persona))
+            {
+                instruction.opcode = OpCodes.Call;
+                instruction.operand = AccessTools.Method(typeof(CraftStatWithoutOperator), nameof(PersonaOf));
+            }
+            else if (instruction.Calls(addStat))
+            {
+                instruction.opcode = OpCodes.Call;
+                instruction.operand = AccessTools.Method(typeof(CraftStatWithoutOperator), nameof(AddStat));
+            }
+            yield return instruction;
+        }
+    }
+
+    private static Persona? PersonaOf(Human? human) => human is null ? null : human.Persona;
+
+    private static bool AddStat(Persona? persona, RequirementStat stat, float amount) =>
+        persona is not null && persona.AddToCurrentStatValue(stat, amount);
+}
+
+/// <summary>
+/// Stages a grow light for every planter that has one and is on and powered.
+/// </summary>
+[HarmonyPatch(typeof(Light2DSystem), nameof(Light2DSystem.Update))]
+internal static class GrowLights
+{
+    private static void Postfix(Light2DSystem __instance, int frame, Camera2D camera, int tileCountX, int tileCountY)
+    {
+        floatRect bounds = camera.GetScreenWorldBounds();
+        foreach (GridBase grid in GridBaseHandler.AllGridBases)
+        {
+            if (grid is null)
+            {
+                continue;
+            }
+            foreach (ManufacturingDevice device in grid.ManufacturingDevices)
+            {
+                if (device is not Planter { PlanterDef.GrowLight: { } light, IsDestroying: false, IsVisible: true, IsOnAndPowered: true } planter)
+                {
+                    continue;
+                }
+                float2 centre = VesselTilt.For(planter.Transform).ToDrawn(planter.Transform.Position.XY);
+                if (LightStaging.Intersects(centre, light.Range, 0f, 360f, bounds))
+                {
+                    uint colour = ColorHelper.ToPackedAbgr(new float4(light.R, light.G, light.B, 1f));
+                    __instance.TryAppendVisible(frame, LightStaging.BuildInstance(
+                        centre, light.Range, light.Power, colour, light.Falloff, 0f, 0f, 360f, bounds, tileCountX, tileCountY));
+                }
+            }
+        }
+    }
+}

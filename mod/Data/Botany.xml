@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+    <!-- A potato is its own seed: one goes in, four come out after two game days (2880 game seconds). -->
+    <Food Id="Potatoes" Modify="Patch">
+        <Crafting Process="Growing" TimeSec="2880" ItemsMade="4">
+            <Resource Quantity="1">
+                <ThingRef Id="Potatoes"/>
+            </Resource>
+        </Crafting>
+    </Food>
+
+    <Texture Id="Botany.Planter" Path="Textures/Planter.png" />
+    <Texture Id="Botany.DeckPlanter" Path="Textures/DeckPlanter.png" />
+    <Texture Id="Botany.Sprouts" Path="Textures/Sprouts.png" />
+    <Texture Id="Botany.Plants" Path="Textures/Plants.png" />
+
+    <Planter Id="Botany.Planter" Skill="Gathering" Tier="1" Category="Crafting" Process="Growing" RecipeTier="1" WorkSpeed="1" InventorySlots="1">
+        <Window Kind="Crafting" Show="Selected" />
+        <Exclude Rule="Block" />
+        <Exclude Rule="Devices" />
+        <Exclude Rule="Furniture" />
+        <Placement Rule="FrameBelow" />
+        <BasePowerUsage Value="1" />
+        <ActivePowerUsage Value="3" />
+        <PowerLights>
+            <Red X="-0.174" Y="-0.331" />
+            <Green X="-0.008" Y="-0.331" />
+        </PowerLights>
+        <GrowLight Range="5" Power="1.5" Falloff="1" R="0.85" G="0.45" B="1" />
+        <DisplayName Value="Powered Planter" />
+        <PrefabSummary>Grows potatoes under a grow light, with nobody tending it. Plant one potato, harvest four. Needs power.</PrefabSummary>
+        <Sprite W="256" H="256" PivotX="0.5" PivotY="0.5" SizeX="1" SizeY="1" Layer="Devices" Order="0">
+            <TextureRef Id="Botany.Planter" />
+        </Sprite>
+        <Sprite W="256" H="256" PivotX="0.5" PivotY="0.5" Name="Sprouts" SizeX="1" SizeY="1" Layer="Devices" Order="1">
+            <TextureRef Id="Botany.Sprouts" />
+        </Sprite>
+        <Sprite W="256" H="256" PivotX="0.5" PivotY="0.5" Name="Plants" SizeX="1" SizeY="1" Layer="Devices" Order="1">
+            <TextureRef Id="Botany.Plants" />
+        </Sprite>
+        <Colliders>
+            <BoxCollider IsTrigger="true">
+                <Offset X="0" Y="0" />
+                <Size X="1" Y="1" />
+            </BoxCollider>
+        </Colliders>
+        <PhysicsProperties Mass="1" Displacement="1" />
+        <ResourceRequirement Quantity="4">
+            <ThingRef Id="Plank"/>
+        </ResourceRequirement>
+        <ResourceRequirement Quantity="2">
+            <ThingRef Id="CopperWire"/>
+        </ResourceRequirement>
+        <SalvageLootTableRef Id="SalvageWoodCopper" />
+        <Flammability CanBurn="true" Combustibility="0.1" AutoExtinguish="0.1" DamagePerTick="0.01"/>
+        <InteractCells>
+            <Cell X="0" Y="0" />
+        </InteractCells>
+    </Planter>
+
+    <Planter Id="Botany.DeckPlanter" Skill="Gathering" Tier="1" Category="Crafting" Process="Growing" RecipeTier="1" WorkSpeed="1" InventorySlots="1" NoPowerDraw="true" NeedsDaylight="true">
+        <Window Kind="Crafting" Show="Selected" />
+        <Exclude Rule="Block" />
+        <Exclude Rule="Devices" />
+        <Exclude Rule="Furniture" />
+        <Placement Rule="OceanOnly" />
+        <Placement Rule="FrameBelow" />
+        <GridRules>
+            <Require x="0" y="0" Flag="Outside" />
+            <Forbid x="0" y="0" Flag="Ocean" />
+        </GridRules>
+        <DisplayName Value="Deck Planter" />
+        <PrefabSummary>Grows potatoes in daylight, with nobody tending it. Plant one potato, harvest four. Must stand on deck, open to the sky.</PrefabSummary>
+        <Sprite W="256" H="256" PivotX="0.5" PivotY="0.5" SizeX="1" SizeY="1" Layer="Devices" Order="0">
+            <TextureRef Id="Botany.DeckPlanter" />
+        </Sprite>
+        <Sprite W="256" H="256" PivotX="0.5" PivotY="0.5" Name="Sprouts" SizeX="1" SizeY="1" Layer="Devices" Order="1">
+            <TextureRef Id="Botany.Sprouts" />
+        </Sprite>
+        <Sprite W="256" H="256" PivotX="0.5" PivotY="0.5" Name="Plants" SizeX="1" SizeY="1" Layer="Devices" Order="1">
+            <TextureRef Id="Botany.Plants" />
+        </Sprite>
+        <Colliders>
+            <BoxCollider IsTrigger="true">
+                <Offset X="0" Y="0" />
+                <Size X="1" Y="1" />
+            </BoxCollider>
+        </Colliders>
+        <PhysicsProperties Mass="1" Displacement="1" />
+        <ResourceRequirement Quantity="4">
+            <ThingRef Id="Plank"/>
+        </ResourceRequirement>
+        <SalvageLootTableRef Id="SalvageWood" />
+        <Flammability CanBurn="true" Combustibility="0.1" AutoExtinguish="0.1" DamagePerTick="0.01"/>
+        <InteractCells>
+            <Cell X="0" Y="0" />
+        </InteractCells>
+    </Planter>
+</Defs>

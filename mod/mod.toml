@@ -1,0 +1,8 @@
+id = "botany"
+name = "Torpedia Botany"
+version = "0.1.0"
+author = "NitroEvil"
+description = "Planters that grow potatoes."
+assets = [
+"Data/Botany.xml",
+]
