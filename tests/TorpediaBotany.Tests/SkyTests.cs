@@ -2,20 +2,32 @@ namespace TorpediaBotany.Tests;
 
 public sealed class SkyTests
 {
-    [Fact]
-    public void IsOpen_when_no_cell_above_is_blocked() => Assert.True(Sky.IsOpen(2, 6, _ => false));
+    [Test]
+    public async Task IsOpen_when_no_cell_above_is_blocked()
+    {
+        await Assert.That(Sky.IsOpen(2, 6, _ => false)).IsTrue();
+    }
 
-    [Fact]
-    public void IsOpen_is_false_when_a_cell_above_is_blocked() => Assert.False(Sky.IsOpen(2, 6, row => row == 5));
+    [Test]
+    public async Task IsOpen_is_false_when_a_cell_above_is_blocked()
+    {
+        await Assert.That(Sky.IsOpen(2, 6, row => row == 5)).IsFalse();
+    }
 
-    [Fact]
-    public void IsOpen_is_false_when_the_planter_cell_is_blocked() => Assert.False(Sky.IsOpen(2, 6, row => row == 2));
+    [Test]
+    public async Task IsOpen_is_false_when_the_planter_cell_is_blocked()
+    {
+        await Assert.That(Sky.IsOpen(2, 6, row => row == 2)).IsFalse();
+    }
 
-    [Fact]
-    public void IsOpen_ignores_cells_below_the_planter() => Assert.True(Sky.IsOpen(2, 6, row => row < 2));
+    [Test]
+    public async Task IsOpen_ignores_cells_below_the_planter()
+    {
+        await Assert.That(Sky.IsOpen(2, 6, row => row < 2)).IsTrue();
+    }
 
-    [Fact]
-    public void IsOpen_checks_up_to_the_top_row_only()
+    [Test]
+    public async Task IsOpen_checks_up_to_the_top_row_only()
     {
         List<int> checkedRows = [];
         Sky.IsOpen(2, 6, row =>
@@ -23,6 +35,6 @@ public sealed class SkyTests
             checkedRows.Add(row);
             return false;
         });
-        Assert.Equal([2, 3, 4, 5], checkedRows);
+        await Assert.That(checkedRows).IsEquivalentTo([2, 3, 4, 5], CollectionOrdering.Matching);
     }
 }

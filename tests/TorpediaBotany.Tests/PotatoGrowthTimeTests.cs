@@ -4,8 +4,8 @@ namespace TorpediaBotany.Tests;
 
 public sealed class PotatoGrowthTimeTests
 {
-    [Fact]
-    public void Apply_sets_the_potato_recipe_to_the_hours_in_game_seconds()
+    [Test]
+    public async Task Apply_sets_the_potato_recipe_to_the_hours_in_game_seconds()
     {
         CraftingInfo potatoes = new() { TimeSec = 2880f };
         CraftingInfo other = new() { TimeSec = 100f };
@@ -15,8 +15,8 @@ public sealed class PotatoGrowthTimeTests
         {
             PotatoGrowthTime.Apply(24);
 
-            Assert.Equal(1440f, potatoes.TimeSec);
-            Assert.Equal(100f, other.TimeSec);
+            await Assert.That(potatoes.TimeSec).IsEqualTo(1440f);
+            await Assert.That(other.TimeSec).IsEqualTo(100f);
         }
         finally
         {
