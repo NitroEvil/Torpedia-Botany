@@ -18,6 +18,11 @@
   </ItemGroup>
 
   <ItemGroup>
+    <Reference Include="Torpedia" HintPath="..\..\refs\Torpedia.dll" />
+    <Reference Include="TorpediaML.Loader" HintPath="..\..\refs\TorpediaML.Loader.dll" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\..\src\TorpediaBotany\TorpediaBotany.csproj" />
   </ItemGroup>
 

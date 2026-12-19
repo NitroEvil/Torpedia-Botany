@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Defs>
-    <!-- A potato is its own seed: one goes in, four come out after two game days (2880 game seconds). -->
+    <!-- A potato is its own seed: one goes in, four come out after two game days (2880 game seconds). The
+         "Potato growth time" mod setting overrides TimeSec when the game loads. -->
     <Food Id="Potatoes" Modify="Patch">
         <Crafting Process="Growing" TimeSec="2880" ItemsMade="4">
             <Resource Quantity="1">

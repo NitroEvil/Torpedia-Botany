@@ -3,11 +3,13 @@ using System.Reflection.Emit;
 using Brutal.Numerics;
 using HarmonyLib;
 using Torpedia;
+using Torpedia.App;
 using Torpedia.Data;
 using Torpedia.Rendering;
 using Torpedia.Rendering.Lighting;
 using Torpedia.Ui;
 using Torpedia.Util;
+using TorpediaML;
 
 namespace TorpediaBotany;
 
@@ -223,6 +225,35 @@ internal static class GrowLights
                         centre, light.Range, light.Power, colour, light.Falloff, 0f, 0f, 360f, bounds, tileCountX, tileCountY));
                 }
             }
+        }
+    }
+}
+
+/// <summary>
+/// Sets the potato recipe to the player's growth time once the game has built its recipes, and again whenever the
+/// player changes it.
+/// </summary>
+[HarmonyPatch(typeof(ManufacturingTask), nameof(ManufacturingTask.GenerateManufacturingList))]
+internal static class PotatoGrowthTime
+{
+    internal static ModSetting<int> Hours = null!;
+
+    private static void Postfix() => Apply(Hours.Value);
+
+    /// <summary>
+    /// A game second is one minute on the game clock. Planters share the recipe table's entry, so a growth under way
+    /// takes the new time at once; the Codex reads the def.
+    /// </summary>
+    internal static void Apply(int hours)
+    {
+        float seconds = hours * 60f;
+        if (ManufacturingTask.AllManufacturingRecipes.TryGetValue("Potatoes", out CraftingInfo? recipe))
+        {
+            recipe.TimeSec = seconds;
+        }
+        if (GameBoot.Defs?.TryFind("Potatoes", out ThingDef? def) == true && def is ItemDef { Crafting: { } crafting })
+        {
+            crafting.TimeSec = seconds;
         }
     }
 }

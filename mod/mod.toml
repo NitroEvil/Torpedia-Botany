@@ -1,8 +1,12 @@
 id = "botany"
 name = "Torpedia Botany"
-version = "0.1.1"
+version = "0.2.0"
 author = "NitroEvil"
 description = "Planters that grow potatoes."
 assets = [
 "Data/Botany.xml",
 ]
+
+[torpediaml]
+update = "https://github.com/NitroEvil/Torpedia-Botany"
+preview = 1
