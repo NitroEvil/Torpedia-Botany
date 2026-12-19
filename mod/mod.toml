@@ -8,9 +8,8 @@ assets = [
 ]
 
 [torpediaml]
-# The lowest TorpediaML with mod settings, which the potato growth time setting needs.
-required_version = "0.6.0-preview.1"
-mod_version_preview = 2
+# TorpediaML with mod settings, which the potato growth time setting needs.
+required_version = "0.6.0"
 
 [torpediaml.github]
 url = "https://github.com/NitroEvil/Torpedia-Botany"
