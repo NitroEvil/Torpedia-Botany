@@ -5,13 +5,13 @@ Gardening and botany mod for Torpedia. Grow crops aboard your vessel, starting w
 It adds two planters: a powered planter with a grow light, and a deck planter that needs daylight.
 
 Potatoes take 48 hours to grow. Change that under Settings > Mod settings > Torpedia Botany; a growth under way
-takes the new time at once. Mod settings need a TorpediaML version that has them.
+takes the new time at once.
 
 ## Requirements
 
 This is a code mod, so it needs the [TorpediaML](https://github.com/TorpediaML/TorpediaML) mod loader. Install
-TorpediaML first and start the game with `TorpediaML.exe`. Started through `Torpedia.exe` alone, the game
-cannot load this mod.
+TorpediaML 0.6.0-preview.1 or later first and start the game with `TorpediaML.exe`. Started through `Torpedia.exe`
+alone, the game cannot load this mod.
 
 ## Install
 
