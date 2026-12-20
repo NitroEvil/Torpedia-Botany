@@ -21,6 +21,45 @@
         </Crafting>
     </Food>
 
+    <!-- Vitamins stack to 10: the game's single item is replaced by a stackable one with the same Id, so recipes,
+         traders and storage filters that name it still find it. A saved bottle loads as a stack of 1. -->
+    <Vitamins Id="Vitamins" Modify="Remove"/>
+
+    <StackedVitamins Id="Vitamins" Tier="1" Category="Equipment" Price="85" TimeToUse="3.0">
+        <StackSizeRef Id="StackSize.Small" />
+        <Supply Weight="6" Min="1" Max="4" Stock="10" />
+        <VitaminCFraction Value="1" />
+        <DisplayName Value="Vitamins" />
+        <ItemTypeFlag Type="Supplies" />
+        <PrefabSummary>A bottle of vitamin C tablets pressed from oranges. Keeps far longer than fruit. A crew member takes a bottle when they run low on vitamin C, and it fills them up and wards off scurvy. Bottles stack to 10.</PrefabSummary>
+        <PhysicsProperties ImpactSound="NonMetalLight">
+            <Buoyancy>
+                <Force Value="-7" />
+            </Buoyancy>
+        </PhysicsProperties>
+        <Crafting TimeSec="20" ItemsMade="1" Process="Alchemy">
+            <Resource Quantity="1">
+                <ThingRef Id="Glass"/>
+            </Resource>
+            <Resource Quantity="2">
+                <ThingRef Id="Oranges"/>
+            </Resource>
+            <Resource Quantity="3">
+                <ThingRef Id="Seaweed"/>
+            </Resource>
+        </Crafting>
+        <Sprite SizeX="0.5" SizeY="0.5" Layer="Items" Order="0">
+            <TextureRef Id="Vitamins_Dif" />
+        </Sprite>
+        <Colliders>
+            <CapsuleCollider IsTrigger="false" Layer="12">
+                <Offset X="0" Y="0" />
+                <Size X="0.225" Y="0.404" />
+                <Direction Value="0" />
+            </CapsuleCollider>
+        </Colliders>
+    </StackedVitamins>
+
     <Texture Id="Botany.OrangeSeeds" Path="Textures/OrangeSeeds.png" />
 
     <Resource Id="Botany.OrangeSeeds" Tier="0" Category="Resource" Price="5">

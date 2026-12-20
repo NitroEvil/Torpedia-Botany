@@ -9,6 +9,9 @@ from an orange; a seed gives three oranges after 72 hours.
 Potatoes take 48 hours to grow and oranges 72. Change either under Settings > Mod settings > Torpedia Botany; a
 growth under way takes the new time at once.
 
+Vitamins stack to 10, and a crew member takes one bottle from the stack per dose. Bottles from an older save load
+as stacks of 1.
+
 ## Requirements
 
 This is a code mod, so it needs the [TorpediaML](https://github.com/TorpediaML/TorpediaML) mod loader. Install

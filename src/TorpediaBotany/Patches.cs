@@ -3,10 +3,13 @@ using System.Reflection.Emit;
 using Brutal.Numerics;
 using HarmonyLib;
 using Torpedia;
+using Torpedia.Animation;
 using Torpedia.App;
 using Torpedia.Data;
+using Torpedia.ModSystem;
 using Torpedia.Rendering;
 using Torpedia.Rendering.Lighting;
+using Torpedia.Tasks;
 using Torpedia.Ui;
 using Torpedia.Util;
 using TorpediaML;
@@ -249,6 +252,57 @@ internal static class GrowLights
                         centre, light.Range, light.Power, colour, light.Falloff, 0f, 0f, 360f, bounds, tileCountX, tileCountY));
                 }
             }
+        }
+    }
+}
+
+/// <summary>
+/// Crew low on vitamin C take <see cref="StackedVitamins"/> as they would the game's vitamins.
+/// </summary>
+[HarmonyPatch(typeof(Human), "IsVitaminCSource")]
+internal static class StackedVitaminsAreTaken
+{
+    private static void Postfix(Item item, ref bool __result) =>
+        __result |= item is StackedVitamins && FoodMatrix.MayUseForVitaminC(item.ThingDef);
+}
+
+/// <summary>
+/// Lists <see cref="StackedVitaminsDef"/> among the vitamin sources, after the foods as the game's vitamins are, so
+/// the food matrix can allow or block them.
+/// </summary>
+[HarmonyPatch(typeof(FoodMatrix), nameof(FoodMatrix.Load))]
+internal static class StackedVitaminsInFoodMatrix
+{
+    private static readonly Action<ItemDef> _addVitaminSource =
+        AccessTools.MethodDelegate<Action<ItemDef>>(AccessTools.Method(typeof(FoodMatrix), "AddVitaminSource"));
+
+    private static readonly AccessTools.FieldRef<bool[]> _vitaminBlocked =
+        AccessTools.StaticFieldRefAccess<bool[]>(AccessTools.Field(typeof(FoodMatrix), "_vitaminBlocked"));
+
+    private static void Postfix(DefDatabase defs)
+    {
+        foreach (ThingDef def in defs.All<ThingDef>())
+        {
+            if (def is StackedVitaminsDef vitamins)
+            {
+                _addVitaminSource(vitamins);
+            }
+        }
+        _vitaminBlocked() = new bool[FoodMatrix.VitaminSources.Length];
+    }
+}
+
+/// <summary>
+/// Crew taking <see cref="StackedVitamins"/> play the eat animation, as for the game's vitamins.
+/// </summary>
+[HarmonyPatch(typeof(CharacterActivityResolver), nameof(CharacterActivityResolver.FromTask))]
+internal static class StackedVitaminsAnimation
+{
+    private static void Postfix(ITask? task, ref CharacterActivity __result)
+    {
+        if (__result == CharacterActivity.Idle && task is IWorkPhase { IsWorking: true } and UseItemTask { Target: StackedVitamins })
+        {
+            __result = CharacterActivity.Eat;
         }
     }
 }

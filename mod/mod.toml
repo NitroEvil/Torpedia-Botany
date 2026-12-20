@@ -2,7 +2,7 @@ id = "botany"
 name = "Torpedia Botany"
 version = "0.2.0"
 author = "NitroEvil"
-description = "Planters that grow potatoes and oranges."
+description = "Planters that grow potatoes and oranges, and vitamins that stack to 10."
 assets = [
 "Data/Botany.xml",
 ]
