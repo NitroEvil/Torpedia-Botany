@@ -16,17 +16,13 @@ public enum GrowthBlocker
 }
 
 /// <summary>
-/// The one status line the planter window shows.
+/// The status line under a hand-planted planter's strip. A powered planter shows none: its job queue already
+/// says what each job is waiting for.
 /// </summary>
 public enum PlanterStatus
 {
-    NoJob,
     Empty,
-    Stocked,
-    WaitingForSeed,
     Growing,
-    SwitchedOff,
-    NoPower,
     Night,
     UnderWater,
     NoSky,
@@ -35,32 +31,24 @@ public enum PlanterStatus
 internal static class PlanterStatuses
 {
     /// <summary>
-    /// With no job, a planter that is planted by hand is Empty and any other has No job. Jobs that wait for stock
-    /// to drop are Stocked. Otherwise a blocker wins over a missing seed, because a seed that arrives would not
-    /// grow either.
+    /// With no job the planter is Empty. Otherwise a blocker wins over a missing seed, because a seed that arrives
+    /// would not grow either. A missing seed shows no line, because the strip above already names the missing
+    /// ingredient.
     /// </summary>
-    public static PlanterStatus Select(bool hasJob, bool plantedByHand, bool stocked, GrowthBlocker blocker, bool hasSeed) => (hasJob, blocker, hasSeed) switch
+    public static PlanterStatus? Select(bool hasJob, GrowthBlocker blocker, bool hasSeed) => (hasJob, blocker, hasSeed) switch
     {
-        (false, _, _) => plantedByHand ? PlanterStatus.Empty : PlanterStatus.NoJob,
-        _ when stocked => PlanterStatus.Stocked,
-        (_, GrowthBlocker.SwitchedOff, _) => PlanterStatus.SwitchedOff,
-        (_, GrowthBlocker.NoPower, _) => PlanterStatus.NoPower,
+        (false, _, _) => PlanterStatus.Empty,
         (_, GrowthBlocker.Night, _) => PlanterStatus.Night,
         (_, GrowthBlocker.UnderWater, _) => PlanterStatus.UnderWater,
         (_, GrowthBlocker.NoSky, _) => PlanterStatus.NoSky,
-        (_, _, false) => PlanterStatus.WaitingForSeed,
-        _ => PlanterStatus.Growing,
+        (_, GrowthBlocker.None, true) => PlanterStatus.Growing,
+        _ => null,
     };
 
     public static string Text(PlanterStatus status) => status switch
     {
-        PlanterStatus.NoJob => "No job",
         PlanterStatus.Empty => "Empty: plant a potato",
-        PlanterStatus.Stocked => "Stocked",
-        PlanterStatus.WaitingForSeed => "Waiting for a seed",
         PlanterStatus.Growing => "Growing",
-        PlanterStatus.SwitchedOff => "Switched off",
-        PlanterStatus.NoPower => "Paused: no power",
         PlanterStatus.Night => "Paused: night",
         PlanterStatus.UnderWater => "Paused: under water",
         _ => "Paused: not open to the sky",
@@ -71,8 +59,7 @@ internal static class PlanterStatuses
     /// </summary>
     public static TextColourId Meaning(PlanterStatus status) => status switch
     {
-        PlanterStatus.NoJob or PlanterStatus.Empty or PlanterStatus.Stocked => TextColourId.Dim,
-        PlanterStatus.WaitingForSeed or PlanterStatus.SwitchedOff => TextColourId.Warning,
+        PlanterStatus.Empty => TextColourId.Dim,
         PlanterStatus.Growing => TextColourId.Good,
         _ => TextColourId.Bad,
     };

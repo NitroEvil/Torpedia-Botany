@@ -45,13 +45,7 @@ public sealed class Planter : ManufacturingDevice
         }
     }
 
-    public PlanterStatus GrowthStatus => PlanterStatuses.Select(TaskCount > 0, NoPowerDraw, IsStocked, Blocker, FirstInput() is not null);
-
-    /// <summary>
-    /// No growth under way because every job is Until and the stock has reached it.
-    /// </summary>
-    private bool IsStocked => CurrentManufacturingTask is null && AvailableManufacturingTasks.TrueForAll(task =>
-        task.Mode == ManufacturingMode.UntilStocked && StockOnVessel(KeyHash.Make(task.PrefabName)) >= task.Count);
+    public PlanterStatus? GrowthStatus => PlanterStatuses.Select(TaskCount > 0, Blocker, FirstInput() is not null);
 
     public override void Initialise()
     {
