@@ -10,7 +10,8 @@ Potatoes take 48 hours to grow and oranges 72. Change either under Settings > Mo
 growth under way takes the new time at once.
 
 Vitamins stack to 10, and a crew member takes one bottle from the stack per dose. Bottles from an older save load
-as stacks of 1.
+as stacks of 1. If you disable the mod, each stack of vitamins goes back to a single bottle and the rest of the
+stack is lost.
 
 ## Requirements
 
