@@ -1,6 +1,6 @@
 id = "botany"
 name = "Torpedia Botany"
-version = "0.3.0"
+version = "0.3.1"
 version_message = """
 Saves from 0.2.0 still load.
 The powered planter is now two tiles high and also grows oranges: check that nothing is built in the tile above each one.

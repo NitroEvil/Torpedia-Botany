@@ -53,6 +53,12 @@ public sealed class Planter : ManufacturingDevice
         ShowStage();
     }
 
+    public override void OnSelected()
+    {
+        base.OnSelected();
+        PlanterWindow.OnPlanterSelected();
+    }
+
     public override void OnFinishedLoading()
     {
         base.OnFinishedLoading();
