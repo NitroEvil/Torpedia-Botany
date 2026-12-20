@@ -1,5 +1,6 @@
 using Brutal.ImGuiApi;
 using Brutal.Numerics;
+using HarmonyLib;
 using Torpedia.Ui;
 
 namespace TorpediaBotany;
@@ -12,6 +13,10 @@ namespace TorpediaBotany;
 /// </summary>
 internal sealed class PlanterWindow : HudWindow, IStaticWindow
 {
+    // The dotted line from the crafting window to its station, which the game's own crafting window draws.
+    private static readonly Action<float2> _drawStationLink =
+        AccessTools.MethodDelegate<Action<float2>>(AccessTools.Method(typeof(ManufacturingUi), "DrawStationLink"));
+
     private static PlanterWindow? _powered;
 
     private static PlanterWindow? _plantedByHand;
@@ -45,6 +50,16 @@ internal sealed class PlanterWindow : HudWindow, IStaticWindow
         _plantedByHand.ShowFor(planter is { NoPowerDraw: true } ? planter : null);
     }
 
+    /// <summary>
+    /// Reopens the window closed by the player when they select a planter again. The game reopens only the windows
+    /// it registers itself; only the window holding the selected planter can show.
+    /// </summary>
+    public static void OnPlanterSelected()
+    {
+        _powered?.Reopen();
+        _plantedByHand?.Reopen();
+    }
+
     // The height drawn last frame, so the window fits whatever the job queue holds.
     protected override float MeasureDesignHeight() =>
         _drawnHeight > 0f ? MathF.Ceiling((_drawnHeight + OwnChromeHeight) / UiMetrics.UiScale) : 0f;
@@ -62,6 +77,7 @@ internal sealed class PlanterWindow : HudWindow, IStaticWindow
             TextWidgets.Text(PlanterStatuses.Text(status), TextStyle.Body, PlanterStatuses.Meaning(status));
         }
         _drawnHeight = ImGui.GetCursorPosY() + ImGui.GetStyle().WindowPadding.Y;
+        _drawStationLink(WorldDraw.WorldToScreen(planter.DrawnCentre));
     }
 
     private void ShowFor(Planter? planter)
