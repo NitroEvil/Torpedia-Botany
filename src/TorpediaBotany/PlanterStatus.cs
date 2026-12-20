@@ -23,7 +23,7 @@ public enum PlanterStatus
     NoJob,
     Empty,
     Stocked,
-    WaitingForPotato,
+    WaitingForSeed,
     Growing,
     SwitchedOff,
     NoPower,
@@ -48,7 +48,7 @@ internal static class PlanterStatuses
         (_, GrowthBlocker.Night, _) => PlanterStatus.Night,
         (_, GrowthBlocker.UnderWater, _) => PlanterStatus.UnderWater,
         (_, GrowthBlocker.NoSky, _) => PlanterStatus.NoSky,
-        (_, _, false) => PlanterStatus.WaitingForPotato,
+        (_, _, false) => PlanterStatus.WaitingForSeed,
         _ => PlanterStatus.Growing,
     };
 
@@ -57,7 +57,7 @@ internal static class PlanterStatuses
         PlanterStatus.NoJob => "No job",
         PlanterStatus.Empty => "Empty: plant a potato",
         PlanterStatus.Stocked => "Stocked",
-        PlanterStatus.WaitingForPotato => "Waiting for a potato",
+        PlanterStatus.WaitingForSeed => "Waiting for a seed",
         PlanterStatus.Growing => "Growing",
         PlanterStatus.SwitchedOff => "Switched off",
         PlanterStatus.NoPower => "Paused: no power",
@@ -72,7 +72,7 @@ internal static class PlanterStatuses
     public static TextColourId Meaning(PlanterStatus status) => status switch
     {
         PlanterStatus.NoJob or PlanterStatus.Empty or PlanterStatus.Stocked => TextColourId.Dim,
-        PlanterStatus.WaitingForPotato or PlanterStatus.SwitchedOff => TextColourId.Warning,
+        PlanterStatus.WaitingForSeed or PlanterStatus.SwitchedOff => TextColourId.Warning,
         PlanterStatus.Growing => TextColourId.Good,
         _ => TextColourId.Bad,
     };

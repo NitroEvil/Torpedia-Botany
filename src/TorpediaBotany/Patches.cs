@@ -50,6 +50,28 @@ internal static class OneSeedPerGrowth
 }
 
 /// <summary>
+/// Leaves out of a planter the crops it does not grow (see <see cref="PlanterDef.Grows"/>). Both public overloads
+/// are patched, so the recipe list, a job under way, the Codex and search agree.
+/// </summary>
+[HarmonyPatch]
+internal static class PlanterCrops
+{
+    private static IEnumerable<MethodBase> TargetMethods() =>
+    [
+        AccessTools.Method(typeof(ManufacturingDeviceDef), nameof(ManufacturingDeviceDef.Makes), [typeof(ItemDef)]),
+        AccessTools.Method(typeof(ManufacturingDeviceDef), nameof(ManufacturingDeviceDef.Makes), [typeof(CraftingInfo)]),
+    ];
+
+    private static void Postfix(ManufacturingDeviceDef __instance, object __0, ref bool __result)
+    {
+        if (__result && __instance is PlanterDef planter)
+        {
+            __result = planter.Grows(__0 switch { ItemDef item => item.Id, CraftingInfo recipe => recipe.PrefabName, _ => null });
+        }
+    }
+}
+
+/// <summary>
 /// Labels a hand-planted planter's <see cref="Interaction.AddFuel"/> entry "Plant potato".
 /// </summary>
 [HarmonyPatch(typeof(GameStrings), nameof(GameStrings.FindGameStringFromEnum))]
@@ -154,13 +176,15 @@ internal static class StripOnlyForHandPlanted
 }
 
 /// <summary>
-/// While a bench has a job, it moves an output that is also an ingredient back into its inputs. A hand-planted
-/// planter's harvest stays in its output slot instead, so it is never planted again on its own.
+/// While a bench has a job, it moves an output that is also an ingredient back into its inputs, and puts out any
+/// output that is not the job's product to be stowed. A planter keeps a harvest of the crop it is growing in its
+/// output slot, so a potato is never planted again on its own; a harvest of another crop is still put out.
 /// </summary>
 [HarmonyPatch(typeof(ManufacturingDevice), "SettleOutput")]
 internal static class HarvestStaysInOutput
 {
-    private static bool Prefix(ManufacturingDevice __instance) => __instance is not Planter { NoPowerDraw: true };
+    private static bool Prefix(ManufacturingDevice __instance) =>
+        __instance is not Planter { Output: { } harvest, CraftingInfo: { } recipe } || harvest.DefHash != KeyHash.Make(recipe.PrefabName);
 }
 
 /// <summary>
@@ -230,28 +254,34 @@ internal static class GrowLights
 }
 
 /// <summary>
-/// Sets the potato recipe to the player's growth time once the game has built its recipes, and again whenever the
+/// Sets each crop's recipe to the player's growth time once the game has built its recipes, and again whenever the
 /// player changes it.
 /// </summary>
 [HarmonyPatch(typeof(ManufacturingTask), nameof(ManufacturingTask.GenerateManufacturingList))]
-internal static class PotatoGrowthTime
+internal static class GrowthTime
 {
-    internal static ModSetting<int> Hours = null!;
+    internal static ModSetting<int> PotatoHours = null!;
 
-    private static void Postfix() => Apply(Hours.Value);
+    internal static ModSetting<int> OrangeHours = null!;
+
+    private static void Postfix()
+    {
+        Apply("Potatoes", PotatoHours.Value);
+        Apply("Oranges", OrangeHours.Value);
+    }
 
     /// <summary>
     /// A game second is one minute on the game clock. Planters share the recipe table's entry, so a growth under way
     /// takes the new time at once; the Codex reads the def.
     /// </summary>
-    internal static void Apply(int hours)
+    internal static void Apply(string crop, int hours)
     {
         float seconds = hours * 60f;
-        if (ManufacturingTask.AllManufacturingRecipes.TryGetValue("Potatoes", out CraftingInfo? recipe))
+        if (ManufacturingTask.AllManufacturingRecipes.TryGetValue(crop, out CraftingInfo? recipe))
         {
             recipe.TimeSec = seconds;
         }
-        if (GameBoot.Defs?.TryFind("Potatoes", out ThingDef? def) == true && def is ItemDef { Crafting: { } crafting })
+        if (GameBoot.Defs?.TryFind(crop, out ThingDef? def) == true && def is ItemDef { Crafting: { } crafting })
         {
             crafting.TimeSec = seconds;
         }

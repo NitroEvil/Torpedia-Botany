@@ -13,10 +13,6 @@ namespace TorpediaBotany;
 /// </summary>
 public sealed class Planter : ManufacturingDevice
 {
-    private int _sproutsIndex = -1;
-
-    private int _plantsIndex = -1;
-
     public Planter(PlanterDef def)
         : base(def)
     {
@@ -60,8 +56,6 @@ public sealed class Planter : ManufacturingDevice
     public override void Initialise()
     {
         base.Initialise();
-        _sproutsIndex = FindHandleIndex("Sprouts");
-        _plantsIndex = FindHandleIndex("Plants");
         ShowStage();
     }
 
@@ -73,14 +67,6 @@ public sealed class Planter : ManufacturingDevice
 
     public override bool OnDeviceTick()
     {
-        // The harvest is also the recipe's seed, so the base tick would merge it back into the inputs.
-        // A powered planter puts it out to be stowed instead; haulers bring a seed back when the next growth
-        // needs one. A hand-planted planter keeps it in its output slot (see HarvestStaysInOutput).
-        if (!NoPowerDraw && Output is { Task: null } harvest)
-        {
-            DropFromStorage(harvest);
-            harvest.TryStow();
-        }
         bool running = base.OnDeviceTick();
         ShowStage();
         return running;
@@ -102,7 +88,7 @@ public sealed class Planter : ManufacturingDevice
                 {
                     return InteractionResult.Hide;
                 }
-                // A potato is its own seed, so the recipe's product is also its ingredient.
+                // A hand-planted planter grows only potatoes, and a potato is its own seed.
                 if (StockOnVessel(KeyHash.Make(Recipes[0])) == 0)
                 {
                     return InteractionResult.Disabled(DisabledReasonKind.NotEnoughResources, this);
@@ -124,16 +110,29 @@ public sealed class Planter : ManufacturingDevice
 
     protected override CraftStatus StalledStatus => Blocker == GrowthBlocker.NoPower ? CraftStatus.NeedsPower : CraftStatus.Paused;
 
+    /// <summary>
+    /// The overlay sprite for a growth of <paramref name="product"/> that is <paramref name="grown"/> of the way
+    /// done: "Sprouts.{product}" for the first half, "Plants.{product}" after, none before it starts.
+    /// </summary>
+    internal static string? StageSprite(string product, float grown) =>
+        grown <= 0f ? null : $"{(grown < 0.5f ? "Sprouts" : "Plants")}.{product}";
+
+    /// <summary>
+    /// Shows the one overlay for the growth under way and hides every other "Sprouts." and "Plants." sprite.
+    /// </summary>
     private void ShowStage()
     {
-        float grown = CurrentManufacturingTask is null ? 0f : GetTimeRatio();
-        if (_sproutsIndex >= 0)
+        if (Sprites is not { } sprites || ThingDef?.HandleNames is not { } names)
         {
-            Sprites![_sproutsIndex].Enabled = grown > 0f && grown < 0.5f;
+            return;
         }
-        if (_plantsIndex >= 0)
+        string? shown = CurrentManufacturingTask is { } task ? StageSprite(task.PrefabName, GetTimeRatio()) : null;
+        for (int i = 0; i < names.Length && i < sprites.Length; i++)
         {
-            Sprites![_plantsIndex].Enabled = grown >= 0.5f;
+            if (names[i] is { } name && (name.StartsWith("Sprouts.", StringComparison.Ordinal) || name.StartsWith("Plants.", StringComparison.Ordinal)))
+            {
+                sprites[i].Enabled = string.Equals(name, shown, StringComparison.Ordinal);
+            }
         }
     }
 

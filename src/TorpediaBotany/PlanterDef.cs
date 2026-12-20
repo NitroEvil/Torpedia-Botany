@@ -20,6 +20,11 @@ public sealed class PlanterDef : ManufacturingDeviceDef
     [XmlElement("GrowLight")]
     public GrowLight? GrowLight;
 
+    /// <summary>
+    /// An orange tree needs the powered planter's two tiles, so a planter that draws no power grows no oranges.
+    /// </summary>
+    public bool Grows(string? product) => !(NoPowerDraw && product == "Oranges");
+
     public override Thing ToInstance() => new Planter(this);
 }
 

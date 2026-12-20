@@ -10,10 +10,53 @@
         </Crafting>
     </Food>
 
+    <!-- An orange grows from a seed crafted from an orange: one seed goes in, three oranges come out after three
+         game days (4320 game seconds). The "Orange growth time" mod setting overrides TimeSec when the game loads.
+         Only the powered planter grows oranges, since the tree needs its two tiles. -->
+    <Food Id="Oranges" Modify="Patch">
+        <Crafting Process="Growing" TimeSec="4320" ItemsMade="3">
+            <Resource Quantity="1">
+                <ThingRef Id="Botany.OrangeSeeds"/>
+            </Resource>
+        </Crafting>
+    </Food>
+
+    <Texture Id="Botany.OrangeSeeds" Path="Textures/OrangeSeeds.png" />
+
+    <Resource Id="Botany.OrangeSeeds" Tier="0" Category="Resource" Price="5">
+        <StackSizeRef Id="StackSize.Raw" />
+        <DisplayName Value="Orange Seeds" />
+        <PluralName Value="Orange Seeds" />
+        <ItemTypeFlag Type="RawResource" />
+        <PrefabSummary>Pips saved from an orange. A powered planter grows one into an orange tree.</PrefabSummary>
+        <Crafting TimeSec="10" ItemsMade="1" Process="Crafting">
+            <Resource Quantity="1">
+                <ThingRef Id="Oranges"/>
+            </Resource>
+        </Crafting>
+        <Colliders>
+            <CapsuleCollider IsTrigger="false" Layer="12">
+                <Offset X="0" Y="0" />
+                <Size X="0.49" Y="0.39" />
+                <Direction Value="1" />
+            </CapsuleCollider>
+        </Colliders>
+        <PhysicsProperties ImpactSound="NonMetalLight">
+            <Buoyancy>
+                <Force Value="-7" />
+            </Buoyancy>
+        </PhysicsProperties>
+        <Sprite SizeX="0.5" SizeY="0.5" Layer="Items" Order="0">
+            <TextureRef Id="Botany.OrangeSeeds" />
+        </Sprite>
+    </Resource>
+
     <Texture Id="Botany.Planter" Path="Textures/Planter.png" />
     <Texture Id="Botany.DeckPlanter" Path="Textures/DeckPlanter.png" />
     <Texture Id="Botany.Sprouts" Path="Textures/Sprouts.png" />
     <Texture Id="Botany.Plants" Path="Textures/Plants.png" />
+    <Texture Id="Botany.OrangeSprouts" Path="Textures/OrangeSprouts.png" />
+    <Texture Id="Botany.OrangePlants" Path="Textures/OrangePlants.png" />
 
     <Planter Id="Botany.Planter" Skill="Gathering" Tier="1" Category="Crafting" Process="Growing" RecipeTier="1" WorkSpeed="1" InventorySlots="1">
         <Window Kind="Crafting" Show="Selected" />
@@ -29,23 +72,29 @@
         </PowerLights>
         <GrowLight Range="5" Power="1.5" Falloff="1" R="0.85" G="0.45" B="1" />
         <DisplayName Value="Powered Planter" />
-        <PrefabSummary>Grows potatoes under a grow light, with nobody tending it. Plant one potato, harvest four. Needs power.</PrefabSummary>
-        <Sprite W="256" H="256" PivotX="0.5" PivotY="0.5" SizeX="1" SizeY="1" Layer="Devices" Order="0">
+        <PrefabSummary>Grows potatoes and orange trees under a grow light, with nobody tending it. Plant one potato, harvest four; plant orange seeds, harvest three oranges. Two tiles high. Needs power.</PrefabSummary>
+        <Sprite W="256" H="512" PivotX="0.5" PivotY="0.25" SizeX="1" SizeY="2" Layer="Devices" Order="0">
             <TextureRef Id="Botany.Planter" />
         </Sprite>
-        <Sprite W="256" H="256" PivotX="0.5" PivotY="0.5" Name="Sprouts" SizeX="1" SizeY="1" Layer="Devices" Order="1">
+        <Sprite W="256" H="256" PivotX="0.5" PivotY="0.5" Name="Sprouts.Potatoes" SizeX="1" SizeY="1" Layer="Devices" Order="1">
             <TextureRef Id="Botany.Sprouts" />
         </Sprite>
-        <Sprite W="256" H="256" PivotX="0.5" PivotY="0.5" Name="Plants" SizeX="1" SizeY="1" Layer="Devices" Order="1">
+        <Sprite W="256" H="256" PivotX="0.5" PivotY="0.5" Name="Plants.Potatoes" SizeX="1" SizeY="1" Layer="Devices" Order="1">
             <TextureRef Id="Botany.Plants" />
+        </Sprite>
+        <Sprite W="256" H="512" PivotX="0.5" PivotY="0.25" Name="Sprouts.Oranges" SizeX="1" SizeY="2" Layer="Devices" Order="1">
+            <TextureRef Id="Botany.OrangeSprouts" />
+        </Sprite>
+        <Sprite W="256" H="512" PivotX="0.5" PivotY="0.25" Name="Plants.Oranges" SizeX="1" SizeY="2" Layer="Devices" Order="1">
+            <TextureRef Id="Botany.OrangePlants" />
         </Sprite>
         <Colliders>
             <BoxCollider IsTrigger="true">
-                <Offset X="0" Y="0" />
-                <Size X="1" Y="1" />
+                <Offset X="0" Y="0.5" />
+                <Size X="1" Y="2" />
             </BoxCollider>
         </Colliders>
-        <PhysicsProperties Mass="1" Displacement="1" />
+        <PhysicsProperties Mass="1" Displacement="2" />
         <ResourceRequirement Quantity="4">
             <ThingRef Id="Plank"/>
         </ResourceRequirement>
@@ -75,10 +124,10 @@
         <Sprite W="256" H="256" PivotX="0.5" PivotY="0.5" SizeX="1" SizeY="1" Layer="Devices" Order="0">
             <TextureRef Id="Botany.DeckPlanter" />
         </Sprite>
-        <Sprite W="256" H="256" PivotX="0.5" PivotY="0.5" Name="Sprouts" SizeX="1" SizeY="1" Layer="Devices" Order="1">
+        <Sprite W="256" H="256" PivotX="0.5" PivotY="0.5" Name="Sprouts.Potatoes" SizeX="1" SizeY="1" Layer="Devices" Order="1">
             <TextureRef Id="Botany.Sprouts" />
         </Sprite>
-        <Sprite W="256" H="256" PivotX="0.5" PivotY="0.5" Name="Plants" SizeX="1" SizeY="1" Layer="Devices" Order="1">
+        <Sprite W="256" H="256" PivotX="0.5" PivotY="0.5" Name="Plants.Potatoes" SizeX="1" SizeY="1" Layer="Devices" Order="1">
             <TextureRef Id="Botany.Plants" />
         </Sprite>
         <Colliders>

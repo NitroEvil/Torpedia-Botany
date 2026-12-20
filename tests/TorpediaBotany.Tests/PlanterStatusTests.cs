@@ -6,7 +6,7 @@ public sealed class PlanterStatusTests
     [Arguments(false, false, false, GrowthBlocker.None, true, PlanterStatus.NoJob)]
     [Arguments(false, false, false, GrowthBlocker.SwitchedOff, false, PlanterStatus.NoJob)]
     [Arguments(false, true, false, GrowthBlocker.Night, false, PlanterStatus.Empty)]
-    [Arguments(true, false, false, GrowthBlocker.None, false, PlanterStatus.WaitingForPotato)]
+    [Arguments(true, false, false, GrowthBlocker.None, false, PlanterStatus.WaitingForSeed)]
     [Arguments(true, false, false, GrowthBlocker.None, true, PlanterStatus.Growing)]
     [Arguments(true, false, false, GrowthBlocker.SwitchedOff, true, PlanterStatus.SwitchedOff)]
     [Arguments(true, false, false, GrowthBlocker.NoPower, false, PlanterStatus.NoPower)]

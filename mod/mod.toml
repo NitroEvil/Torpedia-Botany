@@ -2,13 +2,13 @@ id = "botany"
 name = "Torpedia Botany"
 version = "0.2.0"
 author = "NitroEvil"
-description = "Planters that grow potatoes."
+description = "Planters that grow potatoes and oranges."
 assets = [
 "Data/Botany.xml",
 ]
 
 [torpediaml]
-# TorpediaML with mod settings, which the potato growth time setting needs.
+# TorpediaML with mod settings, which the growth time settings need.
 required_version = "0.6.0"
 
 [torpediaml.github]
