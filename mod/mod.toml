@@ -2,6 +2,7 @@ id = "botany"
 name = "Torpedia Botany"
 version = "0.4.0"
 version_message = """
+This is a preview of 0.4.0. Back up your save before playing it; a save made with the preview may not load in an older version.
 Saves from 0.2.0 still load.
 The powered planter is now two tiles high and also grows oranges: check that nothing is built in the tile above each one.
 Vitamins now stack to 10; bottles you already have load as stacks of 1.
@@ -14,6 +15,7 @@ assets = [
 ]
 
 [torpediaml]
+mod_version_preview = 1
 # TorpediaML with mod settings, which the growth time settings need.
 required_version = "0.6.0"
 
