@@ -2,10 +2,16 @@
 
 Gardening and botany mod for Torpedia. Grow crops aboard your vessel, starting with potato planters.
 
-It adds two planters: a powered planter with a grow light, and a deck planter that needs daylight.
+It adds two planters: a powered planter with a grow light, two tiles high, and a deck planter that needs daylight.
+Both grow potatoes. The powered planter also grows orange trees from orange seeds, which any crafting bench makes
+from an orange; a seed gives three oranges after 72 hours.
 
-Potatoes take 48 hours to grow. Change that under Settings > Mod settings > Torpedia Botany; a growth under way
-takes the new time at once.
+Potatoes take 48 hours to grow and oranges 72. Change either under Settings > Mod settings > Torpedia Botany; a
+growth under way takes the new time at once.
+
+Vitamins stack to 10, and a crew member takes one bottle from the stack per dose. Bottles from an older save load
+as stacks of 1. If you disable the mod, each stack of vitamins goes back to a single bottle and the rest of the
+stack is lost.
 
 ## Requirements
 

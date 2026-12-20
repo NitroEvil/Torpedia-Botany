@@ -57,8 +57,10 @@ internal sealed class PlanterWindow : HudWindow, IStaticWindow
         }
         // The crafting body must start at the top of the window: its headings break onto a new line otherwise.
         ManufacturingUi.DrawBody(planter);
-        PlanterStatus status = planter.GrowthStatus;
-        TextWidgets.Text(PlanterStatuses.Text(status), TextStyle.Body, PlanterStatuses.Meaning(status));
+        if (planter.NoPowerDraw && planter.GrowthStatus is { } status)
+        {
+            TextWidgets.Text(PlanterStatuses.Text(status), TextStyle.Body, PlanterStatuses.Meaning(status));
+        }
         _drawnHeight = ImGui.GetCursorPosY() + ImGui.GetStyle().WindowPadding.Y;
     }
 
