@@ -21,7 +21,7 @@ alone, the game cannot load this mod.
 
 ## Install
 
-1. Download `TorpediaBotany-<version>.zip` from the
+1. Download `botany-<version>.zip` from the
    [releases page](https://github.com/NitroEvil/Torpedia-Botany/releases).
 2. Extract the `Botany` folder into `Documents\My Games\Torpedia\Mods`, not the game folder. Create the `Mods`
    folder if it is not there. The result must be `Documents\My Games\Torpedia\Mods\Botany\mod.toml`.
