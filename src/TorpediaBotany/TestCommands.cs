@@ -1,0 +1,120 @@
+#if DEBUG
+using System.Linq.Expressions;
+using System.Reflection;
+using Brutal.ImGuiApi.Abstractions;
+using Torpedia;
+using Torpedia.App;
+using Torpedia.Commands;
+
+namespace TorpediaBotany;
+
+/// <summary>
+/// Console commands the in-game tests drive the game with.
+/// </summary>
+internal static class TestCommands
+{
+    private const string _planterDef = "Botany.Planter";
+
+    private static GridBase Vessel => GameManager.PlayerGridBase;
+
+    private static Planter? Planter => Vessel.ManufacturingDevices.OfType<Planter>().FirstOrDefault(planter => !planter.NoPowerDraw);
+
+    internal static void Say(string text) => Brutal.Logging.DefaultCategory.Log.Info("botany test: " + text, nameof(Say), nameof(TestCommands), 0);
+
+    internal static void Register(object owner)
+    {
+        foreach (MethodInfo method in typeof(TestCommands).GetMethods(BindingFlags.Static | BindingFlags.NonPublic))
+        {
+            if (method.GetCustomAttribute<TerminalActionAttribute>() is not null)
+            {
+                Type type = Expression.GetDelegateType([.. method.GetParameters().Select(parameter => parameter.ParameterType), typeof(void)]);
+                GameConsole.Terminal.Register(method.CreateDelegate(type), owner);
+            }
+        }
+    }
+
+    [TerminalAction("botanyplace", "put a finished powered planter in the first room cell the build tool accepts that a power cable runs through")]
+    private static void Place()
+    {
+        StructureDef def = Find<StructureDef>(_planterDef);
+        for (int y = 0; y < (int)Vessel.GridSize.Y; y++)
+        {
+            for (int x = 0; x < (int)Vessel.GridSize.X; x++)
+            {
+                LocalGridCoord cell = new(x, y);
+                // The planter is two cells high and connects to a cable in either.
+                bool cabled = Vessel.Find<Cable>(cell) is not null || Vessel.Find<Cable>(new LocalGridCoord(x, y + 1)) is not null;
+                if (cabled && Vessel.IsRoom(cell) && def.CanBuild(cell, Vessel, 0f).CanBuild && ThingCreator.Create(Vessel, cell, def) is Planter planter)
+                {
+                    planter.RefreshConnectedNetworks();
+                    planter.IsOn = true;
+                    Say("place: built " + Describe(planter));
+                    return;
+                }
+            }
+        }
+        Say("place: refused, no cabled room cell takes a planter");
+    }
+
+    [TerminalAction("botanyjob", "give the powered planter one repeating job and nothing else: botanyjob <crop>")]
+    private static void Job(string crop)
+    {
+        if (Planter is not { } planter)
+        {
+            Say("job: no planter");
+            return;
+        }
+        int recipe = planter.Recipes.IndexOf(crop);
+        if (recipe < 0)
+        {
+            Say($"job: refused, the planter does not grow '{crop}'");
+            return;
+        }
+        while (planter.TaskCount > 0)
+        {
+            planter.RemoveTask(planter.AvailableManufacturingTasks[0].TaskId);
+        }
+        planter.AddTask();
+        int task = planter.AvailableManufacturingTasks[0].TaskId;
+        planter.SetRecipe(task, recipe);
+        planter.SetMode(task, ManufacturingMode.Forever);
+        planter.SetActive(task, true);
+        Say("job: " + Describe(planter));
+    }
+
+    [TerminalAction("botanyseed", "put one of an item straight into the powered planter's input: botanyseed <item>")]
+    private static void Seed(string item)
+    {
+        if (Planter is not { } planter)
+        {
+            Say("seed: no planter");
+            return;
+        }
+        Item seed = ThingCreator.Create(Vessel, planter.LocalGridCoord, Find<ItemDef>(item));
+        seed.Quantity = 1;
+        Say($"seed: {planter.SetInStorage(seed)} " + Describe(planter));
+    }
+
+    [TerminalAction("botanyripen", "skip the growth under way to half a game second before its harvest")]
+    private static void Ripen()
+    {
+        if (Planter is not { IsMaking: true } planter)
+        {
+            Say("ripen: refused, nothing is growing");
+            return;
+        }
+        planter.CurrentProgress = planter.ProcessTime - 0.5f;
+        Say("ripen: " + Describe(planter));
+    }
+
+    [TerminalAction("botanystate", "print the powered planter's state")]
+    private static void State() => Say("state: " + (Planter is { } planter ? Describe(planter) : "no planter"));
+
+    internal static string Describe(Planter planter) =>
+        $"planter id={planter.ReferenceId} cell={planter.LocalGridCoord.X},{planter.LocalGridCoord.Y} powered={planter.IsOnAndPowered} job={planter.CurrentManufacturingTask?.PrefabName ?? "none"} growing={planter.IsMaking} input={Stack(planter.FirstInput())} output={Stack(planter.Output)}";
+
+    private static string Stack(Item? item) => item is null ? "none" : $"{item.Quantity}x{item.ThingDef.Id}";
+
+    private static T Find<T>(string id) where T : ThingDef => (T)GameBoot.Defs.Find<ThingDef>(id);
+}
+#endif

@@ -118,6 +118,11 @@ public sealed class Planter : ManufacturingDevice
         grown <= 0f ? null : $"{(grown < 0.5f ? "Sprouts" : "Plants")}.{product}";
 
     /// <summary>
+    /// How much of the harvest goes back in as seed: what the next growth still lacks.
+    /// </summary>
+    internal static int SeedFromHarvest(int perGrowth, int stored, int harvest) => Math.Clamp(perGrowth - stored, 0, harvest);
+
+    /// <summary>
     /// Shows the one overlay for the growth under way and hides every other "Sprouts." and "Plants." sprite.
     /// </summary>
     private void ShowStage()

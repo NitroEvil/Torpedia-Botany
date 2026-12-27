@@ -1,11 +1,12 @@
 id = "botany"
 name = "Torpedia Botany"
-version = "0.3.1"
+version = "0.4.0"
 version_message = """
-Saves from 0.2.0 still load.
-The powered planter is now two tiles high and also grows oranges: check that nothing is built in the tile above each one.
-Vitamins now stack to 10; bottles you already have load as stacks of 1.
-Disabling the mod later turns each stack of vitamins back into a single bottle.
+Saves from 0.3.1 still load.
+A planter now takes its next potato seed from its own harvest: a powered planter on a repeating potato job replants itself and leaves three potatoes per growth in its output.
+Plant potato on a deck planter can use the harvest still in that planter.
+A planter that cannot find a seed no longer repeats its Bench stopped warning.
+Oranges are unchanged: each growth still needs an orange seed.
 """
 author = "NitroEvil"
 description = "Planters that grow potatoes and oranges, and vitamins that stack to 10."
