@@ -181,13 +181,41 @@ internal static class StripOnlyForHandPlanted
 /// <summary>
 /// While a bench has a job, it moves an output that is also an ingredient back into its inputs, and puts out any
 /// output that is not the job's product to be stowed. A planter keeps a harvest of the crop it is growing in its
-/// output slot, so a potato is never planted again on its own; a harvest of another crop is still put out.
+/// output slot, apart from the seed its next growth needs; a harvest of another crop is still put out.
 /// </summary>
 [HarmonyPatch(typeof(ManufacturingDevice), "SettleOutput")]
 internal static class HarvestStaysInOutput
 {
-    private static bool Prefix(ManufacturingDevice __instance) =>
-        __instance is not Planter { Output: { } harvest, CraftingInfo: { } recipe } || harvest.DefHash != KeyHash.Make(recipe.PrefabName);
+    private static bool Prefix(ManufacturingDevice __instance)
+    {
+        if (__instance is not Planter { Output: { } harvest, CraftingInfo: { } recipe } || harvest.DefHash != KeyHash.Make(recipe.PrefabName))
+        {
+            return true;
+        }
+        if (harvest.Task != null)
+        {
+            return false;
+        }
+        int perGrowth = 0;
+        foreach (CraftingIngredient ingredient in recipe.IngredientsView)
+        {
+            if (ingredient.Def.Hash == harvest.DefHash)
+            {
+                perGrowth += ingredient.Quantity;
+            }
+        }
+        int seed = Planter.SeedFromHarvest(perGrowth, __instance.CountStored(harvest.DefHash), harvest.Quantity);
+        if (seed == harvest.Quantity)
+        {
+            // The bench moves a whole stack itself.
+            return true;
+        }
+        if (seed > 0 && harvest is Stackable stack)
+        {
+            __instance.SetInStorage(stack.Split(seed));
+        }
+        return false;
+    }
 }
 
 /// <summary>
