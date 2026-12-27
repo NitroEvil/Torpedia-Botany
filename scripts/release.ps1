@@ -37,6 +37,7 @@ if ($Publish) {
 # The build copies the mod's assembly into mod/Code; start empty so nothing stale is packaged.
 if (Test-Path mod/Code) { Remove-Item mod/Code -Recurse -Force }
 Invoke-Checked 'Build' { dotnet build -c Release }
+if (Select-String -Path mod/Code/TorpediaBotany.dll -Pattern 'botanystate' -Quiet) { throw 'The built mod contains the in-game test commands.' }
 Invoke-Checked 'Tests' { dotnet test -c Release --no-build }
 
 $stage = 'dist/Botany'

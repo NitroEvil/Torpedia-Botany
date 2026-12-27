@@ -1,0 +1,70 @@
+namespace TorpediaBotany.InGameTests;
+
+[RequiresGame]
+[NotInParallel]
+[ClassDataSource<GameSession>(Shared = SharedType.PerTestSession)]
+public sealed class PlanterSeedTests(GameSession game)
+{
+    // Long enough for a planter that stops and restarts every other tick to raise about 25 warnings.
+    private const int _watchMs = 5000;
+
+    [Test]
+    public async Task A_potato_harvest_reseeds_the_planter_and_raises_no_warning()
+    {
+        await TwoPotatoHarvests(pauseMs: 0);
+    }
+
+    /// <summary>
+    /// Played slowly for someone watching. Ends when they close the game's window.
+    /// </summary>
+    [Test]
+    [Explicit]
+    public async Task Watch_a_potato_harvest_reseed_the_planter()
+    {
+        await TwoPotatoHarvests(pauseMs: 20000);
+        await game.Closed;
+    }
+
+    [Test]
+    public async Task An_orange_harvest_stays_in_the_output_and_the_planter_asks_once_for_its_next_seed()
+    {
+        await Start("Oranges", "Botany.OrangeSeeds", pauseMs: 0);
+        int planted = game.Mark();
+
+        await game.Ask("botanyripen", "trace: harvest");
+        await game.WaitForPlanter("job=none growing=False input=none output=3xOranges");
+
+        await Task.Delay(_watchMs);
+        await game.WaitForPlanter("job=none growing=False input=none output=3xOranges");
+        await Assert.That(game.Count("trace: bench stopped making Oranges missing=Botany.OrangeSeeds", planted)).IsEqualTo(1);
+        await Assert.That(game.Count("trace: bench stopped", planted)).IsEqualTo(1);
+    }
+
+    private async Task TwoPotatoHarvests(int pauseMs)
+    {
+        await Start("Potatoes", "Potatoes", pauseMs);
+        int planted = game.Mark();
+
+        await Task.Delay(pauseMs);
+        await game.Ask("botanyripen", "trace: harvest");
+        await game.WaitForPlanter("job=Potatoes growing=True input=1xPotatoes output=3xPotatoes");
+        await Task.Delay(pauseMs);
+        await game.Ask("botanyripen", "trace: harvest");
+        await game.WaitForPlanter("job=Potatoes growing=True input=1xPotatoes output=6xPotatoes");
+
+        await Task.Delay(_watchMs);
+        await Assert.That(game.Count("trace: bench stopped", planted)).IsEqualTo(0);
+    }
+
+    private async Task Start(string crop, string seed, int pauseMs)
+    {
+        await game.Load(GameSession.World);
+        string planter = (await game.Ask("botanystate", @"state: planter id=(\d+)")).Groups[1].Value;
+        await game.Ask($"find {planter}", "found");
+        await game.WaitForPlanter("powered=True");
+        await Task.Delay(pauseMs);
+        await game.Ask($"botanyjob {crop}", "job: planter");
+        await game.Ask($"botanyseed {seed}", "seed: True");
+        await game.WaitForPlanter($"job={crop} growing=True");
+    }
+}
