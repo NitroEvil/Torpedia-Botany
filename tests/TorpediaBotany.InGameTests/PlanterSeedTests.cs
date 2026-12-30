@@ -40,6 +40,23 @@ public sealed class PlanterSeedTests(GameSession game)
         await Assert.That(game.Count("trace: bench stopped", planted)).IsEqualTo(1);
     }
 
+    [Test]
+    public async Task A_crop_planted_after_its_job_is_removed_mid_growth_starts_from_nothing()
+    {
+        await Start("Potatoes", "Potatoes", pauseMs: 0);
+        await game.Ask("timescale 8", "timescale");
+        await Task.Delay(_watchMs);
+        await game.Ask("timescale 1", "timescale");
+        await Assert.That(await Progress()).IsGreaterThan(20);
+
+        await game.Ask("botanyjob Oranges", "job: planter");
+        await game.Ask("botanyseed Botany.OrangeSeeds", "seed:");
+        await game.WaitForPlanter("job=Oranges growing=True");
+        await Assert.That(await Progress()).IsLessThan(10);
+    }
+
+    private async Task<int> Progress() => int.Parse((await game.Ask("botanyprogress", @"progress: (\d+)")).Groups[1].Value);
+
     private async Task TwoPotatoHarvests(int pauseMs)
     {
         await Start("Potatoes", "Potatoes", pauseMs);
