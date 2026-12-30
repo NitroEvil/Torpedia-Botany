@@ -11,6 +11,8 @@ public sealed class PlanterCropTests
     [Arguments("Oranges", 0.25f, "Sprouts.Oranges")]
     [Arguments("Oranges", 0.5f, "Plants.Oranges")]
     [Arguments("Oranges", 1f, "Plants.Oranges")]
+    [Arguments("Seaweed", 0.49f, "Sprouts.Seaweed")]
+    [Arguments("Rice", 0.5f, "Plants.Rice")]
     public async Task StageSprite_names_the_overlay_for_the_crop_and_progress(string product, float grown, string? expected)
     {
         await Assert.That(Planter.StageSprite(product, grown)).IsEqualTo(expected);

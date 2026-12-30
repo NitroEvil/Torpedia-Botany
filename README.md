@@ -6,8 +6,12 @@ It adds two planters: a powered planter with a grow light, two tiles high, and a
 Both grow potatoes. The powered planter also grows orange trees from orange seeds, which any crafting bench makes
 from an orange; a seed gives three oranges after 72 hours.
 
-Potatoes take 48 hours to grow and oranges 72. Change either under Settings > Mod settings > Torpedia Botany; a
-growth under way takes the new time at once.
+It also adds a hydroponic tank, powered and two tiles high, that grows rice and seaweed. Any crafting bench makes
+rice seeds from rice, and a seed gives six rice after 72 hours. Seaweed is its own seed: one gives three after 24
+hours.
+
+Potatoes take 48 hours to grow and oranges 72. Change any crop's time under Settings > Mod settings > Torpedia
+Botany; a growth under way takes the new time at once.
 
 Vitamins stack to 10, and a crew member takes one bottle from the stack per dose. Bottles from an older save load
 as stacks of 1. If you disable the mod, each stack of vitamins goes back to a single bottle and the rest of the

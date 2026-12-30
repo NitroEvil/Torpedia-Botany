@@ -1,4 +1,5 @@
 using Torpedia;
+using Torpedia.Animation;
 using Torpedia.Rendering;
 using Torpedia.Rendering.Lighting;
 using Torpedia.Util;
@@ -11,13 +12,25 @@ namespace TorpediaBotany;
 /// bench and is switched on and off like one. A planter that draws no power takes no jobs; the player has a
 /// potato planted by hand, which queues one growth.
 /// </summary>
-public sealed class Planter : ManufacturingDevice
+public sealed class Planter : ManufacturingDevice, IAnimatable
 {
+    private readonly int _grownSlot;
+
+    private readonly int _runningSlot;
+
+    private readonly int _floodedSlot;
+
     public Planter(PlanterDef def)
         : base(def)
     {
         PlanterDef = def;
+        AnimSignalValues = new float[def.PublishedSignals.Length];
+        _grownSlot = def.SlotOf(def.GrownSignalRef?.Def);
+        _runningSlot = def.SlotOf(def.RunningSignalRef?.Def);
+        _floodedSlot = def.SlotOf(def.FloodedSignalRef?.Def);
     }
+
+    public float[] AnimSignalValues { get; }
 
     public PlanterDef PlanterDef { get; }
 
@@ -123,7 +136,8 @@ public sealed class Planter : ManufacturingDevice
     internal static int SeedFromHarvest(int perGrowth, int stored, int harvest) => Math.Clamp(perGrowth - stored, 0, harvest);
 
     /// <summary>
-    /// Shows the one overlay for the growth under way and hides every other "Sprouts." and "Plants." sprite.
+    /// Shows the one overlay for the growth under way and hides every other "Sprouts." and "Plants." sprite, and
+    /// passes the growth on to the animations.
     /// </summary>
     private void ShowStage()
     {
@@ -131,7 +145,21 @@ public sealed class Planter : ManufacturingDevice
         {
             return;
         }
-        string? shown = CurrentManufacturingTask is { } task ? StageSprite(task.PrefabName, GetTimeRatio()) : null;
+        string? product = CurrentManufacturingTask?.PrefabName;
+        float grown = product is null ? 0f : GetTimeRatio();
+        string? shown = product is null ? null : StageSprite(product, grown);
+        if (_grownSlot >= 0)
+        {
+            AnimSignalValues[_grownSlot] = grown;
+        }
+        if (_runningSlot >= 0)
+        {
+            AnimSignalValues[_runningSlot] = IsMaking ? 1f : 0f;
+        }
+        if (_floodedSlot >= 0)
+        {
+            AnimSignalValues[_floodedSlot] = product == "Seaweed" ? 1f : 0f;
+        }
         for (int i = 0; i < names.Length && i < sprites.Length; i++)
         {
             if (names[i] is { } name && (name.StartsWith("Sprouts.", StringComparison.Ordinal) || name.StartsWith("Plants.", StringComparison.Ordinal)))
