@@ -95,6 +95,10 @@ internal static class TestCommands
         Say($"seed: {planter.SetInStorage(seed)} " + Describe(planter));
     }
 
+    [TerminalAction("botanyprogress", "print how many game seconds the powered planter's growth has come")]
+    private static void Progress() =>
+        Say("progress: " + (Planter is { } planter ? planter.CurrentProgress.ToString("0", System.Globalization.CultureInfo.InvariantCulture) : "no planter"));
+
     [TerminalAction("botanyripen", "skip the growth under way to half a game second before its harvest")]
     private static void Ripen()
     {

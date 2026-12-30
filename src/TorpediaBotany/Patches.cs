@@ -219,6 +219,22 @@ internal static class HarvestStaysInOutput
 }
 
 /// <summary>
+/// Removing the job a bench is working on leaves its progress behind, and the next job would start from it. A planter
+/// left without a job starts its next growth from nothing.
+/// </summary>
+[HarmonyPatch(typeof(ManufacturingTask), nameof(ManufacturingTask.RemoveManufacturingTask))]
+internal static class RemovedJobLosesItsProgress
+{
+    private static void Postfix(ManufacturingTask? task)
+    {
+        if (task?.ManufacturingDevice is Planter { CurrentManufacturingTask: null } planter)
+        {
+            planter.CurrentProgress = 0f;
+        }
+    }
+}
+
+/// <summary>
 /// A finished craft credits <c>Operator.Persona</c> with a crafting stat; a planter has no operator, so the
 /// credit is skipped when there is none.
 /// </summary>
