@@ -105,6 +105,257 @@
     <Texture Id="Botany.Oranges5" Path="Textures/Oranges5.png" />
     <Texture Id="Botany.Oranges6" Path="Textures/Oranges6.png" />
 
+    <AnimSignal Id="Botany.Grown" />
+
+    <!-- Played by how far the crop has grown, not by time. Each stage starts at the height the one before it reached
+         and grows to its own, from the soil line. -->
+    <AnimationClip Id="Botany.PlanterGrowth" Duration="1" Loop="false">
+        <Track Handle="Stage1.Potatoes">
+            <Scale Sample="Linear">
+                <Key Time="0" X="0.5" Y="0.2" />
+                <Key Time="0.167" X="1" Y="1" />
+            </Scale>
+        </Track>
+        <Track Handle="Stage2.Potatoes">
+            <Scale Sample="Linear">
+                <Key Time="0.167" X="0.75" Y="0.545" />
+                <Key Time="0.333" X="1" Y="1" />
+            </Scale>
+        </Track>
+        <Track Handle="Stage3.Potatoes">
+            <Scale Sample="Linear">
+                <Key Time="0.333" X="0.75" Y="0.5" />
+                <Key Time="0.5" X="1" Y="1" />
+            </Scale>
+        </Track>
+        <Track Handle="Stage4.Potatoes">
+            <Scale Sample="Linear">
+                <Key Time="0.5" X="0.85" Y="0.717" />
+                <Key Time="0.667" X="1" Y="1" />
+            </Scale>
+        </Track>
+        <Track Handle="Stage5.Potatoes">
+            <Scale Sample="Linear">
+                <Key Time="0.667" X="0.93" Y="0.868" />
+                <Key Time="0.833" X="1" Y="1" />
+            </Scale>
+        </Track>
+        <Track Handle="Stage6.Potatoes">
+            <Scale Sample="Linear">
+                <Key Time="0.833" X="1" Y="1" />
+                <Key Time="1" X="1" Y="1" />
+            </Scale>
+        </Track>
+        <Track Handle="Stage1.Oranges">
+            <Scale Sample="Linear">
+                <Key Time="0" X="0.5" Y="0.2" />
+                <Key Time="0.167" X="1" Y="1" />
+            </Scale>
+        </Track>
+        <Track Handle="Stage2.Oranges">
+            <Scale Sample="Linear">
+                <Key Time="0.167" X="0.5" Y="0.358" />
+                <Key Time="0.333" X="1" Y="1" />
+            </Scale>
+        </Track>
+        <Track Handle="Stage3.Oranges">
+            <Scale Sample="Linear">
+                <Key Time="0.333" X="0.5" Y="0.658" />
+                <Key Time="0.5" X="1" Y="1" />
+            </Scale>
+        </Track>
+        <Track Handle="Stage4.Oranges">
+            <Scale Sample="Linear">
+                <Key Time="0.5" X="0.66" Y="0.66" />
+                <Key Time="0.667" X="1" Y="1" />
+            </Scale>
+        </Track>
+        <Track Handle="Stage5.Oranges">
+            <Scale Sample="Linear">
+                <Key Time="0.667" X="0.76" Y="0.772" />
+                <Key Time="0.833" X="1" Y="1" />
+            </Scale>
+        </Track>
+        <Track Handle="Stage6.Oranges">
+            <Scale Sample="Linear">
+                <Key Time="0.833" X="1" Y="1" />
+                <Key Time="1" X="1" Y="1" />
+            </Scale>
+        </Track>
+    </AnimationClip>
+
+    <AnimationClip Id="Botany.DeckGrowth" Duration="1" Loop="false">
+        <Track Handle="Stage1.Potatoes">
+            <Scale Sample="Linear">
+                <Key Time="0" X="0.5" Y="0.2" />
+                <Key Time="0.167" X="1" Y="1" />
+            </Scale>
+        </Track>
+        <Track Handle="Stage2.Potatoes">
+            <Scale Sample="Linear">
+                <Key Time="0.167" X="0.75" Y="0.545" />
+                <Key Time="0.333" X="1" Y="1" />
+            </Scale>
+        </Track>
+        <Track Handle="Stage3.Potatoes">
+            <Scale Sample="Linear">
+                <Key Time="0.333" X="0.75" Y="0.5" />
+                <Key Time="0.5" X="1" Y="1" />
+            </Scale>
+        </Track>
+        <Track Handle="Stage4.Potatoes">
+            <Scale Sample="Linear">
+                <Key Time="0.5" X="0.85" Y="0.717" />
+                <Key Time="0.667" X="1" Y="1" />
+            </Scale>
+        </Track>
+        <Track Handle="Stage5.Potatoes">
+            <Scale Sample="Linear">
+                <Key Time="0.667" X="0.93" Y="0.868" />
+                <Key Time="0.833" X="1" Y="1" />
+            </Scale>
+        </Track>
+        <Track Handle="Stage6.Potatoes">
+            <Scale Sample="Linear">
+                <Key Time="0.833" X="1" Y="1" />
+                <Key Time="1" X="1" Y="1" />
+            </Scale>
+        </Track>
+    </AnimationClip>
+
+    <!-- A slow sway about the soil line, played while a growth advances. -->
+    <AnimationClip Id="Botany.PlanterMotion" Duration="4" Loop="true">
+        <Track Handle="Stage1.Potatoes">
+            <Rotation Sample="Cubic">
+                <Key Time="0" Degrees="-1.5" />
+                <Key Time="2" Degrees="1.5" />
+                <Key Time="4" Degrees="-1.5" />
+            </Rotation>
+        </Track>
+        <Track Handle="Stage2.Potatoes">
+            <Rotation Sample="Cubic">
+                <Key Time="0" Degrees="-1.5" />
+                <Key Time="2" Degrees="1.5" />
+                <Key Time="4" Degrees="-1.5" />
+            </Rotation>
+        </Track>
+        <Track Handle="Stage3.Potatoes">
+            <Rotation Sample="Cubic">
+                <Key Time="0" Degrees="-1.5" />
+                <Key Time="2" Degrees="1.5" />
+                <Key Time="4" Degrees="-1.5" />
+            </Rotation>
+        </Track>
+        <Track Handle="Stage4.Potatoes">
+            <Rotation Sample="Cubic">
+                <Key Time="0" Degrees="-1.5" />
+                <Key Time="2" Degrees="1.5" />
+                <Key Time="4" Degrees="-1.5" />
+            </Rotation>
+        </Track>
+        <Track Handle="Stage5.Potatoes">
+            <Rotation Sample="Cubic">
+                <Key Time="0" Degrees="-1.5" />
+                <Key Time="2" Degrees="1.5" />
+                <Key Time="4" Degrees="-1.5" />
+            </Rotation>
+        </Track>
+        <Track Handle="Stage6.Potatoes">
+            <Rotation Sample="Cubic">
+                <Key Time="0" Degrees="-1.5" />
+                <Key Time="2" Degrees="1.5" />
+                <Key Time="4" Degrees="-1.5" />
+            </Rotation>
+        </Track>
+        <Track Handle="Stage1.Oranges">
+            <Rotation Sample="Cubic">
+                <Key Time="0" Degrees="-1.5" />
+                <Key Time="2" Degrees="1.5" />
+                <Key Time="4" Degrees="-1.5" />
+            </Rotation>
+        </Track>
+        <Track Handle="Stage2.Oranges">
+            <Rotation Sample="Cubic">
+                <Key Time="0" Degrees="-1.5" />
+                <Key Time="2" Degrees="1.5" />
+                <Key Time="4" Degrees="-1.5" />
+            </Rotation>
+        </Track>
+        <Track Handle="Stage3.Oranges">
+            <Rotation Sample="Cubic">
+                <Key Time="0" Degrees="-0.7" />
+                <Key Time="2" Degrees="0.7" />
+                <Key Time="4" Degrees="-0.7" />
+            </Rotation>
+        </Track>
+        <Track Handle="Stage4.Oranges">
+            <Rotation Sample="Cubic">
+                <Key Time="0" Degrees="-0.7" />
+                <Key Time="2" Degrees="0.7" />
+                <Key Time="4" Degrees="-0.7" />
+            </Rotation>
+        </Track>
+        <Track Handle="Stage5.Oranges">
+            <Rotation Sample="Cubic">
+                <Key Time="0" Degrees="-0.7" />
+                <Key Time="2" Degrees="0.7" />
+                <Key Time="4" Degrees="-0.7" />
+            </Rotation>
+        </Track>
+        <Track Handle="Stage6.Oranges">
+            <Rotation Sample="Cubic">
+                <Key Time="0" Degrees="-0.7" />
+                <Key Time="2" Degrees="0.7" />
+                <Key Time="4" Degrees="-0.7" />
+            </Rotation>
+        </Track>
+    </AnimationClip>
+
+    <AnimationClip Id="Botany.DeckMotion" Duration="4" Loop="true">
+        <Track Handle="Stage1.Potatoes">
+            <Rotation Sample="Cubic">
+                <Key Time="0" Degrees="-1.5" />
+                <Key Time="2" Degrees="1.5" />
+                <Key Time="4" Degrees="-1.5" />
+            </Rotation>
+        </Track>
+        <Track Handle="Stage2.Potatoes">
+            <Rotation Sample="Cubic">
+                <Key Time="0" Degrees="-1.5" />
+                <Key Time="2" Degrees="1.5" />
+                <Key Time="4" Degrees="-1.5" />
+            </Rotation>
+        </Track>
+        <Track Handle="Stage3.Potatoes">
+            <Rotation Sample="Cubic">
+                <Key Time="0" Degrees="-1.5" />
+                <Key Time="2" Degrees="1.5" />
+                <Key Time="4" Degrees="-1.5" />
+            </Rotation>
+        </Track>
+        <Track Handle="Stage4.Potatoes">
+            <Rotation Sample="Cubic">
+                <Key Time="0" Degrees="-1.5" />
+                <Key Time="2" Degrees="1.5" />
+                <Key Time="4" Degrees="-1.5" />
+            </Rotation>
+        </Track>
+        <Track Handle="Stage5.Potatoes">
+            <Rotation Sample="Cubic">
+                <Key Time="0" Degrees="-1.5" />
+                <Key Time="2" Degrees="1.5" />
+                <Key Time="4" Degrees="-1.5" />
+            </Rotation>
+        </Track>
+        <Track Handle="Stage6.Potatoes">
+            <Rotation Sample="Cubic">
+                <Key Time="0" Degrees="-1.5" />
+                <Key Time="2" Degrees="1.5" />
+                <Key Time="4" Degrees="-1.5" />
+            </Rotation>
+        </Track>
+    </AnimationClip>
+
     <Planter Id="Botany.Planter" Skill="Gathering" Tier="1" Category="Crafting" Process="Growing" RecipeTier="1" WorkSpeed="1" InventorySlots="1">
         <Window Kind="Crafting" Show="Selected" />
         <Exclude Rule="Block" />
@@ -120,44 +371,59 @@
         <GrowLight Range="5" Power="1.5" Falloff="1" R="0.85" G="0.45" B="1" />
         <DisplayName Value="Powered Planter" />
         <PrefabSummary>Grows potatoes and orange trees under a grow light, with nobody tending it. Plant one potato, harvest four; plant orange seeds, harvest three oranges. Two tiles high. Needs power.</PrefabSummary>
+        <GrownSignalRef Id="Botany.Grown" />
+        <RunningSignalRef Id="Running" />
+        <!-- The crops pivot on the soil line, 26 px below the middle of the tile, so they grow and sway from the root. -->
         <Sprite W="256" H="512" PivotX="0.5" PivotY="0.25" SizeX="1" SizeY="2" Layer="Devices" Order="0">
             <TextureRef Id="Botany.Planter" />
         </Sprite>
-        <Sprite W="256" H="256" PivotX="0.5" PivotY="0.5" Name="Stage1.Potatoes" SizeX="1" SizeY="1" Layer="Devices" Order="1">
+        <Sprite W="256" H="256" PivotX="0.5" PivotY="0.3984" Name="Stage1.Potatoes" SizeX="1" SizeY="1" Layer="Devices" Order="1">
             <TextureRef Id="Botany.Potatoes1" />
+            <Position X="0" Y="-0.1016" Z="0" />
         </Sprite>
-        <Sprite W="256" H="256" PivotX="0.5" PivotY="0.5" Name="Stage2.Potatoes" SizeX="1" SizeY="1" Layer="Devices" Order="1">
+        <Sprite W="256" H="256" PivotX="0.5" PivotY="0.3984" Name="Stage2.Potatoes" SizeX="1" SizeY="1" Layer="Devices" Order="1">
             <TextureRef Id="Botany.Potatoes2" />
+            <Position X="0" Y="-0.1016" Z="0" />
         </Sprite>
-        <Sprite W="256" H="256" PivotX="0.5" PivotY="0.5" Name="Stage3.Potatoes" SizeX="1" SizeY="1" Layer="Devices" Order="1">
+        <Sprite W="256" H="256" PivotX="0.5" PivotY="0.3984" Name="Stage3.Potatoes" SizeX="1" SizeY="1" Layer="Devices" Order="1">
             <TextureRef Id="Botany.Potatoes3" />
+            <Position X="0" Y="-0.1016" Z="0" />
         </Sprite>
-        <Sprite W="256" H="256" PivotX="0.5" PivotY="0.5" Name="Stage4.Potatoes" SizeX="1" SizeY="1" Layer="Devices" Order="1">
+        <Sprite W="256" H="256" PivotX="0.5" PivotY="0.3984" Name="Stage4.Potatoes" SizeX="1" SizeY="1" Layer="Devices" Order="1">
             <TextureRef Id="Botany.Potatoes4" />
+            <Position X="0" Y="-0.1016" Z="0" />
         </Sprite>
-        <Sprite W="256" H="256" PivotX="0.5" PivotY="0.5" Name="Stage5.Potatoes" SizeX="1" SizeY="1" Layer="Devices" Order="1">
+        <Sprite W="256" H="256" PivotX="0.5" PivotY="0.3984" Name="Stage5.Potatoes" SizeX="1" SizeY="1" Layer="Devices" Order="1">
             <TextureRef Id="Botany.Potatoes5" />
+            <Position X="0" Y="-0.1016" Z="0" />
         </Sprite>
-        <Sprite W="256" H="256" PivotX="0.5" PivotY="0.5" Name="Stage6.Potatoes" SizeX="1" SizeY="1" Layer="Devices" Order="1">
+        <Sprite W="256" H="256" PivotX="0.5" PivotY="0.3984" Name="Stage6.Potatoes" SizeX="1" SizeY="1" Layer="Devices" Order="1">
             <TextureRef Id="Botany.Potatoes6" />
+            <Position X="0" Y="-0.1016" Z="0" />
         </Sprite>
-        <Sprite W="256" H="512" PivotX="0.5" PivotY="0.25" Name="Stage1.Oranges" SizeX="1" SizeY="2" Layer="Devices" Order="1">
+        <Sprite W="256" H="512" PivotX="0.5" PivotY="0.1992" Name="Stage1.Oranges" SizeX="1" SizeY="2" Layer="Devices" Order="1">
             <TextureRef Id="Botany.Oranges1" />
+            <Position X="0" Y="-0.1016" Z="0" />
         </Sprite>
-        <Sprite W="256" H="512" PivotX="0.5" PivotY="0.25" Name="Stage2.Oranges" SizeX="1" SizeY="2" Layer="Devices" Order="1">
+        <Sprite W="256" H="512" PivotX="0.5" PivotY="0.1992" Name="Stage2.Oranges" SizeX="1" SizeY="2" Layer="Devices" Order="1">
             <TextureRef Id="Botany.Oranges2" />
+            <Position X="0" Y="-0.1016" Z="0" />
         </Sprite>
-        <Sprite W="256" H="512" PivotX="0.5" PivotY="0.25" Name="Stage3.Oranges" SizeX="1" SizeY="2" Layer="Devices" Order="1">
+        <Sprite W="256" H="512" PivotX="0.5" PivotY="0.1992" Name="Stage3.Oranges" SizeX="1" SizeY="2" Layer="Devices" Order="1">
             <TextureRef Id="Botany.Oranges3" />
+            <Position X="0" Y="-0.1016" Z="0" />
         </Sprite>
-        <Sprite W="256" H="512" PivotX="0.5" PivotY="0.25" Name="Stage4.Oranges" SizeX="1" SizeY="2" Layer="Devices" Order="1">
+        <Sprite W="256" H="512" PivotX="0.5" PivotY="0.1992" Name="Stage4.Oranges" SizeX="1" SizeY="2" Layer="Devices" Order="1">
             <TextureRef Id="Botany.Oranges4" />
+            <Position X="0" Y="-0.1016" Z="0" />
         </Sprite>
-        <Sprite W="256" H="512" PivotX="0.5" PivotY="0.25" Name="Stage5.Oranges" SizeX="1" SizeY="2" Layer="Devices" Order="1">
+        <Sprite W="256" H="512" PivotX="0.5" PivotY="0.1992" Name="Stage5.Oranges" SizeX="1" SizeY="2" Layer="Devices" Order="1">
             <TextureRef Id="Botany.Oranges5" />
+            <Position X="0" Y="-0.1016" Z="0" />
         </Sprite>
-        <Sprite W="256" H="512" PivotX="0.5" PivotY="0.25" Name="Stage6.Oranges" SizeX="1" SizeY="2" Layer="Devices" Order="1">
+        <Sprite W="256" H="512" PivotX="0.5" PivotY="0.1992" Name="Stage6.Oranges" SizeX="1" SizeY="2" Layer="Devices" Order="1">
             <TextureRef Id="Botany.Oranges6" />
+            <Position X="0" Y="-0.1016" Z="0" />
         </Sprite>
         <Colliders>
             <BoxCollider IsTrigger="true">
@@ -174,6 +440,14 @@
         </ResourceRequirement>
         <SalvageLootTableRef Id="SalvageWoodCopper" />
         <Flammability CanBurn="true" Combustibility="0.1" AutoExtinguish="0.1" DamagePerTick="0.01"/>
+        <Animation Driver="Continuous">
+            <AnimSignalRef Id="Botany.Grown" />
+            <AnimationClipRef Id="Botany.PlanterGrowth" />
+        </Animation>
+        <Animation Driver="Loop">
+            <AnimSignalRef Id="Running" />
+            <AnimationClipRef Id="Botany.PlanterMotion" />
+        </Animation>
         <InteractCells>
             <Cell X="0" Y="0" />
         </InteractCells>
@@ -192,26 +466,35 @@
         </GridRules>
         <DisplayName Value="Deck Planter" />
         <PrefabSummary>Grows potatoes in daylight, with nobody tending it. Plant one potato, harvest four. Must stand on deck, open to the sky.</PrefabSummary>
+        <GrownSignalRef Id="Botany.Grown" />
+        <RunningSignalRef Id="Running" />
+        <!-- The crops pivot on the soil line, 26 px below the middle of the tile, so they grow and sway from the root. -->
         <Sprite W="256" H="256" PivotX="0.5" PivotY="0.5" SizeX="1" SizeY="1" Layer="Devices" Order="0">
             <TextureRef Id="Botany.DeckPlanter" />
         </Sprite>
-        <Sprite W="256" H="256" PivotX="0.5" PivotY="0.5" Name="Stage1.Potatoes" SizeX="1" SizeY="1" Layer="Devices" Order="1">
+        <Sprite W="256" H="256" PivotX="0.5" PivotY="0.3984" Name="Stage1.Potatoes" SizeX="1" SizeY="1" Layer="Devices" Order="1">
             <TextureRef Id="Botany.Potatoes1" />
+            <Position X="0" Y="-0.1016" Z="0" />
         </Sprite>
-        <Sprite W="256" H="256" PivotX="0.5" PivotY="0.5" Name="Stage2.Potatoes" SizeX="1" SizeY="1" Layer="Devices" Order="1">
+        <Sprite W="256" H="256" PivotX="0.5" PivotY="0.3984" Name="Stage2.Potatoes" SizeX="1" SizeY="1" Layer="Devices" Order="1">
             <TextureRef Id="Botany.Potatoes2" />
+            <Position X="0" Y="-0.1016" Z="0" />
         </Sprite>
-        <Sprite W="256" H="256" PivotX="0.5" PivotY="0.5" Name="Stage3.Potatoes" SizeX="1" SizeY="1" Layer="Devices" Order="1">
+        <Sprite W="256" H="256" PivotX="0.5" PivotY="0.3984" Name="Stage3.Potatoes" SizeX="1" SizeY="1" Layer="Devices" Order="1">
             <TextureRef Id="Botany.Potatoes3" />
+            <Position X="0" Y="-0.1016" Z="0" />
         </Sprite>
-        <Sprite W="256" H="256" PivotX="0.5" PivotY="0.5" Name="Stage4.Potatoes" SizeX="1" SizeY="1" Layer="Devices" Order="1">
+        <Sprite W="256" H="256" PivotX="0.5" PivotY="0.3984" Name="Stage4.Potatoes" SizeX="1" SizeY="1" Layer="Devices" Order="1">
             <TextureRef Id="Botany.Potatoes4" />
+            <Position X="0" Y="-0.1016" Z="0" />
         </Sprite>
-        <Sprite W="256" H="256" PivotX="0.5" PivotY="0.5" Name="Stage5.Potatoes" SizeX="1" SizeY="1" Layer="Devices" Order="1">
+        <Sprite W="256" H="256" PivotX="0.5" PivotY="0.3984" Name="Stage5.Potatoes" SizeX="1" SizeY="1" Layer="Devices" Order="1">
             <TextureRef Id="Botany.Potatoes5" />
+            <Position X="0" Y="-0.1016" Z="0" />
         </Sprite>
-        <Sprite W="256" H="256" PivotX="0.5" PivotY="0.5" Name="Stage6.Potatoes" SizeX="1" SizeY="1" Layer="Devices" Order="1">
+        <Sprite W="256" H="256" PivotX="0.5" PivotY="0.3984" Name="Stage6.Potatoes" SizeX="1" SizeY="1" Layer="Devices" Order="1">
             <TextureRef Id="Botany.Potatoes6" />
+            <Position X="0" Y="-0.1016" Z="0" />
         </Sprite>
         <Colliders>
             <BoxCollider IsTrigger="true">
@@ -225,6 +508,14 @@
         </ResourceRequirement>
         <SalvageLootTableRef Id="SalvageWood" />
         <Flammability CanBurn="true" Combustibility="0.1" AutoExtinguish="0.1" DamagePerTick="0.01"/>
+        <Animation Driver="Continuous">
+            <AnimSignalRef Id="Botany.Grown" />
+            <AnimationClipRef Id="Botany.DeckGrowth" />
+        </Animation>
+        <Animation Driver="Loop">
+            <AnimSignalRef Id="Running" />
+            <AnimationClipRef Id="Botany.DeckMotion" />
+        </Animation>
         <InteractCells>
             <Cell X="0" Y="0" />
         </InteractCells>
