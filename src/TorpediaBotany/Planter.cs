@@ -1,4 +1,5 @@
 using Torpedia;
+using Torpedia.Animation;
 using Torpedia.Rendering;
 using Torpedia.Rendering.Lighting;
 using Torpedia.Util;
@@ -11,13 +12,22 @@ namespace TorpediaBotany;
 /// bench and is switched on and off like one. A planter that draws no power takes no jobs; the player has a
 /// potato planted by hand, which queues one growth.
 /// </summary>
-public sealed class Planter : ManufacturingDevice
+public sealed class Planter : ManufacturingDevice, IAnimatable
 {
+    private readonly int _grownSlot;
+
+    private readonly int _runningSlot;
+
     public Planter(PlanterDef def)
         : base(def)
     {
         PlanterDef = def;
+        AnimSignalValues = new float[def.PublishedSignals.Length];
+        _grownSlot = def.SlotOf(def.GrownSignalRef?.Def);
+        _runningSlot = def.SlotOf(def.RunningSignalRef?.Def);
     }
+
+    public float[] AnimSignalValues { get; }
 
     public PlanterDef PlanterDef { get; }
 
@@ -123,8 +133,8 @@ public sealed class Planter : ManufacturingDevice
     internal static int SeedFromHarvest(int perGrowth, int stored, int harvest) => Math.Clamp(perGrowth - stored, 0, harvest);
 
     /// <summary>
-    /// Shows the one overlay for the growth under way and hides every other crop sprite. A crop's sprites are
-    /// named "{stage}.{crop}" and listed in the def in the order they grow.
+    /// Shows the one overlay for the growth under way and hides every other crop sprite, and passes the growth on
+    /// to the animations. A crop's sprites are named "{stage}.{crop}" and listed in the def in the order they grow.
     /// </summary>
     private void ShowStage()
     {
@@ -132,8 +142,18 @@ public sealed class Planter : ManufacturingDevice
         {
             return;
         }
-        string? crop = CurrentManufacturingTask is { } task ? "." + task.PrefabName : null;
-        int shown = crop is null ? -1 : StageIndex(GetTimeRatio(), names.Count(name => name?.EndsWith(crop, StringComparison.Ordinal) == true));
+        string? product = CurrentManufacturingTask?.PrefabName;
+        float grown = product is null ? 0f : GetTimeRatio();
+        if (_grownSlot >= 0)
+        {
+            AnimSignalValues[_grownSlot] = grown;
+        }
+        if (_runningSlot >= 0)
+        {
+            AnimSignalValues[_runningSlot] = IsMaking ? 1f : 0f;
+        }
+        string? crop = product is null ? null : "." + product;
+        int shown = crop is null ? -1 : StageIndex(grown, names.Count(name => name?.EndsWith(crop, StringComparison.Ordinal) == true));
         int stage = 0;
         for (int i = 0; i < names.Length && i < sprites.Length; i++)
         {

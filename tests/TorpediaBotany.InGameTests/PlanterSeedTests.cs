@@ -68,6 +68,30 @@ public sealed class PlanterSeedTests(GameSession game)
         await game.WaitForPlanter(@"layers=Stage6\.Potatoes(?!\S*,)");
     }
 
+    [Test]
+    public async Task A_growing_potato_gets_taller_within_a_stage_and_sways()
+    {
+        await Start("Potatoes", "Potatoes", pauseMs: 0);
+        await game.Ask("botanygrow 10", "grow: planter");
+        await game.WaitForPlanter(@"layers=Stage1\.Potatoes\*0\.[6-9]\d/");
+        await game.WaitForPlanter(@"Potatoes\*\S+/-0\.0");
+    }
+
+    /// <summary>
+    /// Played for someone watching: potatoes grow to harvest, then an orange tree. Ends when they close the game's window.
+    /// </summary>
+    [Test]
+    [Explicit]
+    public async Task Watch_potatoes_and_an_orange_tree_grow()
+    {
+        await Start("Potatoes", "Potatoes", pauseMs: 0);
+        await game.Ask("camzoom 0", "camzoom set");
+        await game.WaitFor("trace: harvest", game.Mark(), 180);
+        await game.Ask("botanyjob Oranges", "job: planter");
+        await game.Ask("botanyseed Botany.OrangeSeeds", "seed: True");
+        await game.Closed;
+    }
+
     private async Task TwoPotatoHarvests(int pauseMs)
     {
         await Start("Potatoes", "Potatoes", pauseMs);
