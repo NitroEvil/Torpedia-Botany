@@ -57,6 +57,17 @@ public sealed class PlanterSeedTests(GameSession game)
 
     private async Task<int> Progress() => int.Parse((await game.Ask("botanyprogress", @"progress: (\d+)")).Groups[1].Value);
 
+    [Test]
+    public async Task A_potato_shows_one_stage_at_a_time_and_moves_through_them_as_it_grows()
+    {
+        await Start("Potatoes", "Potatoes", pauseMs: 0);
+        await game.WaitForPlanter(@"layers=Stage1\.Potatoes(?!\S*,)");
+        await game.Ask("botanygrow 50", "grow: planter");
+        await game.WaitForPlanter(@"layers=Stage4\.Potatoes(?!\S*,)");
+        await game.Ask("botanygrow 95", "grow: planter");
+        await game.WaitForPlanter(@"layers=Stage6\.Potatoes(?!\S*,)");
+    }
+
     private async Task TwoPotatoHarvests(int pauseMs)
     {
         await Start("Potatoes", "Potatoes", pauseMs);

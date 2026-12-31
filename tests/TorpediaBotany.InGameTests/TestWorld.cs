@@ -18,7 +18,7 @@ public sealed class TestWorld(GameSession game)
     {
         await game.Ask("new RagTagCrew", "arrived at", 60);
         await game.Ask("fillall", "generators full");
-        await game.Ask("botanyplace", "place: built");
+        await game.Ask("botanyplace Botany.Planter", "place: built");
         await game.WaitForPlanter("powered=True");
         await game.Ask($"save {GameSession.World}", $"saved game '{GameSession.World.ToLowerInvariant()}'");
     }

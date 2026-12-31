@@ -5,6 +5,7 @@ using Brutal.ImGuiApi.Abstractions;
 using Torpedia;
 using Torpedia.App;
 using Torpedia.Commands;
+using Torpedia.Compat;
 
 namespace TorpediaBotany;
 
@@ -13,11 +14,10 @@ namespace TorpediaBotany;
 /// </summary>
 internal static class TestCommands
 {
-    private const string _planterDef = "Botany.Planter";
-
     private static GridBase Vessel => GameManager.PlayerGridBase;
 
-    private static Planter? Planter => Vessel.ManufacturingDevices.OfType<Planter>().FirstOrDefault(planter => !planter.NoPowerDraw);
+    // The newest one, so a tank placed in the test world is used in place of the planter saved there.
+    private static Planter? Planter => Vessel.ManufacturingDevices.OfType<Planter>().LastOrDefault(planter => !planter.NoPowerDraw);
 
     internal static void Say(string text) => Brutal.Logging.DefaultCategory.Log.Info("botany test: " + text, nameof(Say), nameof(TestCommands), 0);
 
@@ -33,19 +33,26 @@ internal static class TestCommands
         }
     }
 
-    [TerminalAction("botanyplace", "put a finished powered planter in the first room cell the build tool accepts that a power cable runs through")]
-    private static void Place()
+    [TerminalAction("botanyplace", "put a finished powered planter or tank in the first room cell the build tool accepts that a power cable reaches: botanyplace <def>")]
+    private static void Place(string id)
     {
-        StructureDef def = Find<StructureDef>(_planterDef);
+        StructureDef def = Find<StructureDef>(id);
         for (int y = 0; y < (int)Vessel.GridSize.Y; y++)
         {
             for (int x = 0; x < (int)Vessel.GridSize.X; x++)
             {
                 LocalGridCoord cell = new(x, y);
-                // The planter is two cells high and connects to a cable in either.
-                bool cabled = Vessel.Find<Cable>(cell) is not null || Vessel.Find<Cable>(new LocalGridCoord(x, y + 1)) is not null;
-                if (cabled && Vessel.IsRoom(cell) && def.CanBuild(cell, Vessel, 0f).CanBuild && ThingCreator.Create(Vessel, cell, def) is Planter planter)
+                LocalGridCoord above = new(x, y + 1);
+                // Both are two cells high and connect to a cable in either. The starter ship's cables run in the ceiling.
+                bool cabled = Vessel.Find<Cable>(cell) is not null || Vessel.Find<Cable>(above) is not null;
+                bool cableInCeiling = Vessel.Find<Cable>(new LocalGridCoord(x, y + 2)) is not null;
+                bool fits = StructureDef.HasSolidHullBelow(Vessel, cell) && Vessel.IsRoom(cell) && Vessel.IsRoom(above) && def.CanBuild(cell, Vessel, 0f).CanBuild && def.CanBuild(above, Vessel, 0f).CanBuild;
+                if ((cabled || cableInCeiling) && fits && ThingCreator.Create(Vessel, cell, def) is Planter planter)
                 {
+                    if (!cabled)
+                    {
+                        ThingCreator.Create(Vessel, above, Find<StructureDef>("Cable"));
+                    }
                     planter.RefreshConnectedNetworks();
                     planter.IsOn = true;
                     Say("place: built " + Describe(planter));
@@ -111,11 +118,57 @@ internal static class TestCommands
         Say("ripen: " + Describe(planter));
     }
 
+    [TerminalAction("botanygrow", "set the growth under way to a percentage of its time: botanygrow <percent>")]
+    private static void Grow(int percent)
+    {
+        if (Planter is not { IsMaking: true } planter)
+        {
+            Say("grow: refused, nothing is growing");
+            return;
+        }
+        planter.CurrentProgress = planter.ProcessTime * percent / 100f;
+        Say("grow: " + Describe(planter));
+    }
+
+    [TerminalAction("botanyswitch", "switch the powered planter on or off: botanyswitch <true|false>")]
+    private static void Switch(bool on)
+    {
+        if (Planter is not { } planter)
+        {
+            Say("switch: no planter");
+            return;
+        }
+        planter.IsOn = on;
+        Say("switch: " + Describe(planter));
+    }
+
     [TerminalAction("botanystate", "print the powered planter's state")]
     private static void State() => Say("state: " + (Planter is { } planter ? Describe(planter) : "no planter"));
 
     internal static string Describe(Planter planter) =>
-        $"planter id={planter.ReferenceId} cell={planter.LocalGridCoord.X},{planter.LocalGridCoord.Y} powered={planter.IsOnAndPowered} job={planter.CurrentManufacturingTask?.PrefabName ?? "none"} growing={planter.IsMaking} input={Stack(planter.FirstInput())} output={Stack(planter.Output)}";
+        $"planter id={planter.ReferenceId} cell={planter.LocalGridCoord.X},{planter.LocalGridCoord.Y} powered={planter.IsOnAndPowered} job={planter.CurrentManufacturingTask?.PrefabName ?? "none"} growing={planter.IsMaking} input={Stack(planter.FirstInput())} output={Stack(planter.Output)} layers={Layers(planter)}{Water(planter)}";
+
+    // How high the tank's deep water stands, from 0.13 (drained) to 1 (full).
+    private static string Water(Planter planter)
+    {
+        int water = planter.ThingDef.HandleIndexOf("Water");
+        return water < 0 ? "" : FormattableString.Invariant($" water={planter.Sprites![water].CachedTransform.LocalScale.Y:0.00}");
+    }
+
+    // The crop layers on show, each with its height and tilt as drawn, such as "Plants.Rice*0.72/1.1".
+    private static string Layers(Planter planter)
+    {
+        List<string> shown = [];
+        for (int i = 0; planter.Sprites is { } sprites && planter.ThingDef.HandleNames is { } names && i < sprites.Length; i++)
+        {
+            if (sprites[i].Enabled && names[i] is { } name && name.Contains('.'))
+            {
+                Transform drawn = sprites[i].CachedTransform;
+                shown.Add(FormattableString.Invariant($"{name}*{drawn.LocalScale.Y:0.00}/{drawn.LocalRotation:0.0}"));
+            }
+        }
+        return shown.Count == 0 ? "none" : string.Join(",", shown);
+    }
 
     private static string Stack(Item? item) => item is null ? "none" : $"{item.Quantity}x{item.ThingDef.Id}";
 

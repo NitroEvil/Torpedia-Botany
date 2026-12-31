@@ -92,10 +92,18 @@
 
     <Texture Id="Botany.Planter" Path="Textures/Planter.png" />
     <Texture Id="Botany.DeckPlanter" Path="Textures/DeckPlanter.png" />
-    <Texture Id="Botany.Sprouts" Path="Textures/Sprouts.png" />
-    <Texture Id="Botany.Plants" Path="Textures/Plants.png" />
-    <Texture Id="Botany.OrangeSprouts" Path="Textures/OrangeSprouts.png" />
-    <Texture Id="Botany.OrangePlants" Path="Textures/OrangePlants.png" />
+    <Texture Id="Botany.Potatoes1" Path="Textures/Potatoes1.png" />
+    <Texture Id="Botany.Potatoes2" Path="Textures/Potatoes2.png" />
+    <Texture Id="Botany.Potatoes3" Path="Textures/Potatoes3.png" />
+    <Texture Id="Botany.Potatoes4" Path="Textures/Potatoes4.png" />
+    <Texture Id="Botany.Potatoes5" Path="Textures/Potatoes5.png" />
+    <Texture Id="Botany.Potatoes6" Path="Textures/Potatoes6.png" />
+    <Texture Id="Botany.Oranges1" Path="Textures/Oranges1.png" />
+    <Texture Id="Botany.Oranges2" Path="Textures/Oranges2.png" />
+    <Texture Id="Botany.Oranges3" Path="Textures/Oranges3.png" />
+    <Texture Id="Botany.Oranges4" Path="Textures/Oranges4.png" />
+    <Texture Id="Botany.Oranges5" Path="Textures/Oranges5.png" />
+    <Texture Id="Botany.Oranges6" Path="Textures/Oranges6.png" />
 
     <Planter Id="Botany.Planter" Skill="Gathering" Tier="1" Category="Crafting" Process="Growing" RecipeTier="1" WorkSpeed="1" InventorySlots="1">
         <Window Kind="Crafting" Show="Selected" />
@@ -106,8 +114,8 @@
         <BasePowerUsage Value="1" />
         <ActivePowerUsage Value="3" />
         <PowerLights>
-            <Red X="-0.174" Y="-0.331" />
-            <Green X="-0.008" Y="-0.331" />
+            <Red X="-0.227" Y="-0.332" />
+            <Green X="-0.023" Y="-0.332" />
         </PowerLights>
         <GrowLight Range="5" Power="1.5" Falloff="1" R="0.85" G="0.45" B="1" />
         <DisplayName Value="Powered Planter" />
@@ -115,17 +123,41 @@
         <Sprite W="256" H="512" PivotX="0.5" PivotY="0.25" SizeX="1" SizeY="2" Layer="Devices" Order="0">
             <TextureRef Id="Botany.Planter" />
         </Sprite>
-        <Sprite W="256" H="256" PivotX="0.5" PivotY="0.5" Name="Sprouts.Potatoes" SizeX="1" SizeY="1" Layer="Devices" Order="1">
-            <TextureRef Id="Botany.Sprouts" />
+        <Sprite W="256" H="256" PivotX="0.5" PivotY="0.5" Name="Stage1.Potatoes" SizeX="1" SizeY="1" Layer="Devices" Order="1">
+            <TextureRef Id="Botany.Potatoes1" />
         </Sprite>
-        <Sprite W="256" H="256" PivotX="0.5" PivotY="0.5" Name="Plants.Potatoes" SizeX="1" SizeY="1" Layer="Devices" Order="1">
-            <TextureRef Id="Botany.Plants" />
+        <Sprite W="256" H="256" PivotX="0.5" PivotY="0.5" Name="Stage2.Potatoes" SizeX="1" SizeY="1" Layer="Devices" Order="1">
+            <TextureRef Id="Botany.Potatoes2" />
         </Sprite>
-        <Sprite W="256" H="512" PivotX="0.5" PivotY="0.25" Name="Sprouts.Oranges" SizeX="1" SizeY="2" Layer="Devices" Order="1">
-            <TextureRef Id="Botany.OrangeSprouts" />
+        <Sprite W="256" H="256" PivotX="0.5" PivotY="0.5" Name="Stage3.Potatoes" SizeX="1" SizeY="1" Layer="Devices" Order="1">
+            <TextureRef Id="Botany.Potatoes3" />
         </Sprite>
-        <Sprite W="256" H="512" PivotX="0.5" PivotY="0.25" Name="Plants.Oranges" SizeX="1" SizeY="2" Layer="Devices" Order="1">
-            <TextureRef Id="Botany.OrangePlants" />
+        <Sprite W="256" H="256" PivotX="0.5" PivotY="0.5" Name="Stage4.Potatoes" SizeX="1" SizeY="1" Layer="Devices" Order="1">
+            <TextureRef Id="Botany.Potatoes4" />
+        </Sprite>
+        <Sprite W="256" H="256" PivotX="0.5" PivotY="0.5" Name="Stage5.Potatoes" SizeX="1" SizeY="1" Layer="Devices" Order="1">
+            <TextureRef Id="Botany.Potatoes5" />
+        </Sprite>
+        <Sprite W="256" H="256" PivotX="0.5" PivotY="0.5" Name="Stage6.Potatoes" SizeX="1" SizeY="1" Layer="Devices" Order="1">
+            <TextureRef Id="Botany.Potatoes6" />
+        </Sprite>
+        <Sprite W="256" H="512" PivotX="0.5" PivotY="0.25" Name="Stage1.Oranges" SizeX="1" SizeY="2" Layer="Devices" Order="1">
+            <TextureRef Id="Botany.Oranges1" />
+        </Sprite>
+        <Sprite W="256" H="512" PivotX="0.5" PivotY="0.25" Name="Stage2.Oranges" SizeX="1" SizeY="2" Layer="Devices" Order="1">
+            <TextureRef Id="Botany.Oranges2" />
+        </Sprite>
+        <Sprite W="256" H="512" PivotX="0.5" PivotY="0.25" Name="Stage3.Oranges" SizeX="1" SizeY="2" Layer="Devices" Order="1">
+            <TextureRef Id="Botany.Oranges3" />
+        </Sprite>
+        <Sprite W="256" H="512" PivotX="0.5" PivotY="0.25" Name="Stage4.Oranges" SizeX="1" SizeY="2" Layer="Devices" Order="1">
+            <TextureRef Id="Botany.Oranges4" />
+        </Sprite>
+        <Sprite W="256" H="512" PivotX="0.5" PivotY="0.25" Name="Stage5.Oranges" SizeX="1" SizeY="2" Layer="Devices" Order="1">
+            <TextureRef Id="Botany.Oranges5" />
+        </Sprite>
+        <Sprite W="256" H="512" PivotX="0.5" PivotY="0.25" Name="Stage6.Oranges" SizeX="1" SizeY="2" Layer="Devices" Order="1">
+            <TextureRef Id="Botany.Oranges6" />
         </Sprite>
         <Colliders>
             <BoxCollider IsTrigger="true">
@@ -163,11 +195,23 @@
         <Sprite W="256" H="256" PivotX="0.5" PivotY="0.5" SizeX="1" SizeY="1" Layer="Devices" Order="0">
             <TextureRef Id="Botany.DeckPlanter" />
         </Sprite>
-        <Sprite W="256" H="256" PivotX="0.5" PivotY="0.5" Name="Sprouts.Potatoes" SizeX="1" SizeY="1" Layer="Devices" Order="1">
-            <TextureRef Id="Botany.Sprouts" />
+        <Sprite W="256" H="256" PivotX="0.5" PivotY="0.5" Name="Stage1.Potatoes" SizeX="1" SizeY="1" Layer="Devices" Order="1">
+            <TextureRef Id="Botany.Potatoes1" />
         </Sprite>
-        <Sprite W="256" H="256" PivotX="0.5" PivotY="0.5" Name="Plants.Potatoes" SizeX="1" SizeY="1" Layer="Devices" Order="1">
-            <TextureRef Id="Botany.Plants" />
+        <Sprite W="256" H="256" PivotX="0.5" PivotY="0.5" Name="Stage2.Potatoes" SizeX="1" SizeY="1" Layer="Devices" Order="1">
+            <TextureRef Id="Botany.Potatoes2" />
+        </Sprite>
+        <Sprite W="256" H="256" PivotX="0.5" PivotY="0.5" Name="Stage3.Potatoes" SizeX="1" SizeY="1" Layer="Devices" Order="1">
+            <TextureRef Id="Botany.Potatoes3" />
+        </Sprite>
+        <Sprite W="256" H="256" PivotX="0.5" PivotY="0.5" Name="Stage4.Potatoes" SizeX="1" SizeY="1" Layer="Devices" Order="1">
+            <TextureRef Id="Botany.Potatoes4" />
+        </Sprite>
+        <Sprite W="256" H="256" PivotX="0.5" PivotY="0.5" Name="Stage5.Potatoes" SizeX="1" SizeY="1" Layer="Devices" Order="1">
+            <TextureRef Id="Botany.Potatoes5" />
+        </Sprite>
+        <Sprite W="256" H="256" PivotX="0.5" PivotY="0.5" Name="Stage6.Potatoes" SizeX="1" SizeY="1" Layer="Devices" Order="1">
+            <TextureRef Id="Botany.Potatoes6" />
         </Sprite>
         <Colliders>
             <BoxCollider IsTrigger="true">
