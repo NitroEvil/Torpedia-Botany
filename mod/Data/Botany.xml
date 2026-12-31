@@ -21,6 +21,25 @@
         </Crafting>
     </Food>
 
+    <!-- Rice and seaweed grow in the hydroponic tank only: its process, WaterGrowing, is its own. Rice grows from a
+         seed crafted from rice: one in, six out after three game days (4320 game seconds). Seaweed is its own seed:
+         one in, three out after one game day (1440). Mod settings override both times when the game loads. -->
+    <Food Id="Rice" Modify="Patch">
+        <Crafting Process="WaterGrowing" TimeSec="4320" ItemsMade="6">
+            <Resource Quantity="1">
+                <ThingRef Id="Botany.RiceSeeds"/>
+            </Resource>
+        </Crafting>
+    </Food>
+
+    <Food Id="Seaweed" Modify="Patch">
+        <Crafting Process="WaterGrowing" TimeSec="1440" ItemsMade="3">
+            <Resource Quantity="1">
+                <ThingRef Id="Seaweed"/>
+            </Resource>
+        </Crafting>
+    </Food>
+
     <!-- Vitamins stack to 10: the game's single item is replaced by a stackable one with the same Id, so recipes,
          traders and storage filters that name it still find it. A saved bottle loads as a stack of 1. -->
     <Vitamins Id="Vitamins" Modify="Remove"/>
@@ -87,6 +106,36 @@
         </PhysicsProperties>
         <Sprite SizeX="0.5" SizeY="0.5" Layer="Items" Order="0">
             <TextureRef Id="Botany.OrangeSeeds" />
+        </Sprite>
+    </Resource>
+
+    <Texture Id="Botany.RiceSeeds" Path="Textures/RiceSeeds.png" />
+
+    <Resource Id="Botany.RiceSeeds" Tier="0" Category="Resource" Price="5">
+        <StackSizeRef Id="StackSize.Raw" />
+        <DisplayName Value="Rice Seeds" />
+        <PluralName Value="Rice Seeds" />
+        <ItemTypeFlag Type="RawResource" />
+        <PrefabSummary>Unhusked grains picked out for planting. A hydroponic tank grows one into a stand of rice.</PrefabSummary>
+        <Crafting TimeSec="10" ItemsMade="1" Process="Crafting">
+            <Resource Quantity="1">
+                <ThingRef Id="Rice"/>
+            </Resource>
+        </Crafting>
+        <Colliders>
+            <CapsuleCollider IsTrigger="false" Layer="12">
+                <Offset X="0" Y="0" />
+                <Size X="0.49" Y="0.39" />
+                <Direction Value="1" />
+            </CapsuleCollider>
+        </Colliders>
+        <PhysicsProperties ImpactSound="NonMetalLight">
+            <Buoyancy>
+                <Force Value="-7" />
+            </Buoyancy>
+        </PhysicsProperties>
+        <Sprite SizeX="0.5" SizeY="0.5" Layer="Items" Order="0">
+            <TextureRef Id="Botany.RiceSeeds" />
         </Sprite>
     </Resource>
 
@@ -515,6 +564,362 @@
         <Animation Driver="Loop">
             <AnimSignalRef Id="Running" />
             <AnimationClipRef Id="Botany.DeckMotion" />
+        </Animation>
+        <InteractCells>
+            <Cell X="0" Y="0" />
+        </InteractCells>
+    </Planter>
+
+    <Texture Id="Botany.HydroponicTank" Path="Textures/HydroponicTank.png" />
+    <Texture Id="Botany.Rice1" Path="Textures/Rice1.png" />
+    <Texture Id="Botany.Rice2" Path="Textures/Rice2.png" />
+    <Texture Id="Botany.Rice3" Path="Textures/Rice3.png" />
+    <Texture Id="Botany.Rice4" Path="Textures/Rice4.png" />
+    <Texture Id="Botany.Rice5" Path="Textures/Rice5.png" />
+    <Texture Id="Botany.Rice6" Path="Textures/Rice6.png" />
+    <Texture Id="Botany.Seaweed1" Path="Textures/Seaweed1.png" />
+    <Texture Id="Botany.Seaweed2" Path="Textures/Seaweed2.png" />
+    <Texture Id="Botany.Seaweed3" Path="Textures/Seaweed3.png" />
+    <Texture Id="Botany.Seaweed4" Path="Textures/Seaweed4.png" />
+    <Texture Id="Botany.Seaweed5" Path="Textures/Seaweed5.png" />
+    <Texture Id="Botany.Seaweed6" Path="Textures/Seaweed6.png" />
+    <Texture Id="Botany.SeaweedWater" Path="Textures/SeaweedWater.png" />
+    <Texture Id="Botany.Bubbles" Path="Textures/Bubbles.png" />
+
+    <AnimSignal Id="Botany.Flooded" />
+
+    <!-- Played by how far the crop has grown, not by time. Each stage starts at the height the one before it reached
+         and grows to its own, from the mud line. -->
+    <AnimationClip Id="Botany.TankGrowth" Duration="1" Loop="false">
+        <Track Handle="Stage1.Rice">
+            <Scale Sample="Linear">
+                <Key Time="0" X="0.5" Y="0.2" />
+                <Key Time="0.167" X="1" Y="1" />
+            </Scale>
+        </Track>
+        <Track Handle="Stage2.Rice">
+            <Scale Sample="Linear">
+                <Key Time="0.167" X="0.6" Y="0.463" />
+                <Key Time="0.333" X="1" Y="1" />
+            </Scale>
+        </Track>
+        <Track Handle="Stage3.Rice">
+            <Scale Sample="Linear">
+                <Key Time="0.333" X="0.7" Y="0.74" />
+                <Key Time="0.5" X="1" Y="1" />
+            </Scale>
+        </Track>
+        <Track Handle="Stage4.Rice">
+            <Scale Sample="Linear">
+                <Key Time="0.5" X="0.85" Y="0.709" />
+                <Key Time="0.667" X="1" Y="1" />
+            </Scale>
+        </Track>
+        <Track Handle="Stage5.Rice">
+            <Scale Sample="Linear">
+                <Key Time="0.667" X="0.95" Y="0.851" />
+                <Key Time="0.833" X="1" Y="1" />
+            </Scale>
+        </Track>
+        <Track Handle="Stage6.Rice">
+            <Scale Sample="Linear">
+                <Key Time="0.833" X="1" Y="1" />
+                <Key Time="1" X="1" Y="1" />
+            </Scale>
+        </Track>
+        <Track Handle="Stage1.Seaweed">
+            <Scale Sample="Linear">
+                <Key Time="0" X="0.5" Y="0.2" />
+                <Key Time="0.167" X="1" Y="1" />
+            </Scale>
+        </Track>
+        <Track Handle="Stage2.Seaweed">
+            <Scale Sample="Linear">
+                <Key Time="0.167" X="0.6" Y="0.462" />
+                <Key Time="0.333" X="1" Y="1" />
+            </Scale>
+        </Track>
+        <Track Handle="Stage3.Seaweed">
+            <Scale Sample="Linear">
+                <Key Time="0.333" X="0.7" Y="0.707" />
+                <Key Time="0.5" X="1" Y="1" />
+            </Scale>
+        </Track>
+        <Track Handle="Stage4.Seaweed">
+            <Scale Sample="Linear">
+                <Key Time="0.5" X="0.85" Y="0.802" />
+                <Key Time="0.667" X="1" Y="1" />
+            </Scale>
+        </Track>
+        <Track Handle="Stage5.Seaweed">
+            <Scale Sample="Linear">
+                <Key Time="0.667" X="0.95" Y="0.839" />
+                <Key Time="0.833" X="1" Y="1" />
+            </Scale>
+        </Track>
+        <Track Handle="Stage6.Seaweed">
+            <Scale Sample="Linear">
+                <Key Time="0.833" X="1" Y="0.899" />
+                <Key Time="1" X="1" Y="1" />
+            </Scale>
+        </Track>
+    </AnimationClip>
+
+    <!-- Fills the tank for seaweed, and plays backwards to drain it. The water rises from the mud line, fading in at
+         the level of the shallow flood painted on the tank. Bubbles start once it is full. -->
+    <AnimationClip Id="Botany.TankFill" Duration="5" Loop="false">
+        <Track Handle="Water">
+            <Scale Sample="Linear">
+                <Key Time="0" X="1" Y="0.13" />
+                <Key Time="5" X="1" Y="1" />
+            </Scale>
+            <Color Sample="Linear">
+                <Key Time="0" A="0" />
+                <Key Time="0.4" A="1" />
+            </Color>
+        </Track>
+        <Track Handle="Bubbles">
+            <Enabled>
+                <Key Time="0" Enabled="false" />
+                <Key Time="4.9" Enabled="true" />
+            </Enabled>
+        </Track>
+        <Track Handle="MoreBubbles">
+            <Enabled>
+                <Key Time="0" Enabled="false" />
+                <Key Time="4.9" Enabled="true" />
+            </Enabled>
+        </Track>
+    </AnimationClip>
+
+    <!-- Two layers of bubbles rise half a loop apart, each faded out while it drops back to the bottom. -->
+    <AnimationClip Id="Botany.TankMotion" Duration="4" Loop="true">
+        <Track Handle="Stage1.Rice">
+            <Rotation Sample="Cubic">
+                <Key Time="0" Degrees="-0.8" />
+                <Key Time="2" Degrees="0.8" />
+                <Key Time="4" Degrees="-0.8" />
+            </Rotation>
+        </Track>
+        <Track Handle="Stage2.Rice">
+            <Rotation Sample="Cubic">
+                <Key Time="0" Degrees="-0.8" />
+                <Key Time="2" Degrees="0.8" />
+                <Key Time="4" Degrees="-0.8" />
+            </Rotation>
+        </Track>
+        <Track Handle="Stage3.Rice">
+            <Rotation Sample="Cubic">
+                <Key Time="0" Degrees="-0.8" />
+                <Key Time="2" Degrees="0.8" />
+                <Key Time="4" Degrees="-0.8" />
+            </Rotation>
+        </Track>
+        <Track Handle="Stage4.Rice">
+            <Rotation Sample="Cubic">
+                <Key Time="0" Degrees="-0.8" />
+                <Key Time="2" Degrees="0.8" />
+                <Key Time="4" Degrees="-0.8" />
+            </Rotation>
+        </Track>
+        <Track Handle="Stage5.Rice">
+            <Rotation Sample="Cubic">
+                <Key Time="0" Degrees="-0.8" />
+                <Key Time="2" Degrees="0.8" />
+                <Key Time="4" Degrees="-0.8" />
+            </Rotation>
+        </Track>
+        <Track Handle="Stage6.Rice">
+            <Rotation Sample="Cubic">
+                <Key Time="0" Degrees="-0.8" />
+                <Key Time="2" Degrees="0.8" />
+                <Key Time="4" Degrees="-0.8" />
+            </Rotation>
+        </Track>
+        <Track Handle="Stage1.Seaweed">
+            <Rotation Sample="Cubic">
+                <Key Time="0" Degrees="-2.5" />
+                <Key Time="2" Degrees="2.5" />
+                <Key Time="4" Degrees="-2.5" />
+            </Rotation>
+        </Track>
+        <Track Handle="Stage2.Seaweed">
+            <Rotation Sample="Cubic">
+                <Key Time="0" Degrees="-2.5" />
+                <Key Time="2" Degrees="2.5" />
+                <Key Time="4" Degrees="-2.5" />
+            </Rotation>
+        </Track>
+        <Track Handle="Stage3.Seaweed">
+            <Rotation Sample="Cubic">
+                <Key Time="0" Degrees="-2.5" />
+                <Key Time="2" Degrees="2.5" />
+                <Key Time="4" Degrees="-2.5" />
+            </Rotation>
+        </Track>
+        <Track Handle="Stage4.Seaweed">
+            <Rotation Sample="Cubic">
+                <Key Time="0" Degrees="-2.5" />
+                <Key Time="2" Degrees="2.5" />
+                <Key Time="4" Degrees="-2.5" />
+            </Rotation>
+        </Track>
+        <Track Handle="Stage5.Seaweed">
+            <Rotation Sample="Cubic">
+                <Key Time="0" Degrees="-2.5" />
+                <Key Time="2" Degrees="2.5" />
+                <Key Time="4" Degrees="-2.5" />
+            </Rotation>
+        </Track>
+        <Track Handle="Stage6.Seaweed">
+            <Rotation Sample="Cubic">
+                <Key Time="0" Degrees="-2.5" />
+                <Key Time="2" Degrees="2.5" />
+                <Key Time="4" Degrees="-2.5" />
+            </Rotation>
+        </Track>
+        <Track Handle="Bubbles">
+            <Position Sample="Linear">
+                <Key Time="0" X="0" Y="0" />
+                <Key Time="3.9" X="0" Y="0.48" />
+                <Key Time="4" X="0" Y="0" />
+            </Position>
+            <Color Sample="Linear">
+                <Key Time="0" A="0" />
+                <Key Time="0.8" A="1" />
+                <Key Time="3" A="1" />
+                <Key Time="3.8" A="0" />
+                <Key Time="4" A="0" />
+            </Color>
+        </Track>
+        <Track Handle="MoreBubbles">
+            <Position Sample="Linear">
+                <Key Time="0" X="0" Y="0.246" />
+                <Key Time="1.9" X="0" Y="0.48" />
+                <Key Time="2" X="0" Y="0" />
+                <Key Time="4" X="0" Y="0.246" />
+            </Position>
+            <Color Sample="Linear">
+                <Key Time="0" A="1" />
+                <Key Time="1" A="1" />
+                <Key Time="1.8" A="0" />
+                <Key Time="2" A="0" />
+                <Key Time="2.8" A="1" />
+                <Key Time="4" A="1" />
+            </Color>
+        </Track>
+    </AnimationClip>
+
+    <Planter Id="Botany.HydroponicTank" Skill="Gathering" Tier="1" Category="Crafting" Process="WaterGrowing" RecipeTier="1" WorkSpeed="1" InventorySlots="1">
+        <Window Kind="Crafting" Show="Selected" />
+        <Exclude Rule="Block" />
+        <Exclude Rule="Devices" />
+        <Exclude Rule="Furniture" />
+        <Placement Rule="FrameBelow" />
+        <BasePowerUsage Value="1" />
+        <ActivePowerUsage Value="3" />
+        <PowerLights>
+            <Red X="-0.289" Y="-0.246" />
+            <Green X="-0.086" Y="-0.246" />
+        </PowerLights>
+        <GrowLight Range="5" Power="1.5" Falloff="1" R="0.85" G="0.45" B="1" />
+        <GrownSignalRef Id="Botany.Grown" />
+        <RunningSignalRef Id="Running" />
+        <FloodedSignalRef Id="Botany.Flooded" />
+        <DisplayName Value="Hydroponic Tank" />
+        <PrefabSummary>Grows rice and seaweed in water under a grow light, with nobody tending it. Plant rice seeds, harvest six rice; plant one seaweed, harvest three. Two tiles high. Needs power.</PrefabSummary>
+        <Sprite W="256" H="512" PivotX="0.5" PivotY="0.25" SizeX="1" SizeY="2" Layer="Devices" Order="0">
+            <TextureRef Id="Botany.HydroponicTank" />
+        </Sprite>
+        <!-- The crops and the deep water pivot on the mud line, 156 pixels up,
+             so they grow, sway and rise from there. -->
+        <Sprite W="256" H="512" PivotX="0.5" PivotY="0.3047" Name="Stage1.Rice" SizeX="1" SizeY="2" Layer="Devices" Order="1">
+            <TextureRef Id="Botany.Rice1" />
+            <Position X="0" Y="0.1094" Z="0" />
+        </Sprite>
+        <Sprite W="256" H="512" PivotX="0.5" PivotY="0.3047" Name="Stage2.Rice" SizeX="1" SizeY="2" Layer="Devices" Order="1">
+            <TextureRef Id="Botany.Rice2" />
+            <Position X="0" Y="0.1094" Z="0" />
+        </Sprite>
+        <Sprite W="256" H="512" PivotX="0.5" PivotY="0.3047" Name="Stage3.Rice" SizeX="1" SizeY="2" Layer="Devices" Order="1">
+            <TextureRef Id="Botany.Rice3" />
+            <Position X="0" Y="0.1094" Z="0" />
+        </Sprite>
+        <Sprite W="256" H="512" PivotX="0.5" PivotY="0.3047" Name="Stage4.Rice" SizeX="1" SizeY="2" Layer="Devices" Order="1">
+            <TextureRef Id="Botany.Rice4" />
+            <Position X="0" Y="0.1094" Z="0" />
+        </Sprite>
+        <Sprite W="256" H="512" PivotX="0.5" PivotY="0.3047" Name="Stage5.Rice" SizeX="1" SizeY="2" Layer="Devices" Order="1">
+            <TextureRef Id="Botany.Rice5" />
+            <Position X="0" Y="0.1094" Z="0" />
+        </Sprite>
+        <Sprite W="256" H="512" PivotX="0.5" PivotY="0.3047" Name="Stage6.Rice" SizeX="1" SizeY="2" Layer="Devices" Order="1">
+            <TextureRef Id="Botany.Rice6" />
+            <Position X="0" Y="0.1094" Z="0" />
+        </Sprite>
+        <Sprite W="256" H="512" PivotX="0.5" PivotY="0.3047" Name="Stage1.Seaweed" SizeX="1" SizeY="2" Layer="Devices" Order="1">
+            <TextureRef Id="Botany.Seaweed1" />
+            <Position X="0" Y="0.1094" Z="0" />
+        </Sprite>
+        <Sprite W="256" H="512" PivotX="0.5" PivotY="0.3047" Name="Stage2.Seaweed" SizeX="1" SizeY="2" Layer="Devices" Order="1">
+            <TextureRef Id="Botany.Seaweed2" />
+            <Position X="0" Y="0.1094" Z="0" />
+        </Sprite>
+        <Sprite W="256" H="512" PivotX="0.5" PivotY="0.3047" Name="Stage3.Seaweed" SizeX="1" SizeY="2" Layer="Devices" Order="1">
+            <TextureRef Id="Botany.Seaweed3" />
+            <Position X="0" Y="0.1094" Z="0" />
+        </Sprite>
+        <Sprite W="256" H="512" PivotX="0.5" PivotY="0.3047" Name="Stage4.Seaweed" SizeX="1" SizeY="2" Layer="Devices" Order="1">
+            <TextureRef Id="Botany.Seaweed4" />
+            <Position X="0" Y="0.1094" Z="0" />
+        </Sprite>
+        <Sprite W="256" H="512" PivotX="0.5" PivotY="0.3047" Name="Stage5.Seaweed" SizeX="1" SizeY="2" Layer="Devices" Order="1">
+            <TextureRef Id="Botany.Seaweed5" />
+            <Position X="0" Y="0.1094" Z="0" />
+        </Sprite>
+        <Sprite W="256" H="512" PivotX="0.5" PivotY="0.3047" Name="Stage6.Seaweed" SizeX="1" SizeY="2" Layer="Devices" Order="1">
+            <TextureRef Id="Botany.Seaweed6" />
+            <Position X="0" Y="0.1094" Z="0" />
+        </Sprite>
+        <Sprite W="256" H="512" PivotX="0.5" PivotY="0.3047" Name="Water" SizeX="1" SizeY="2" Layer="Devices" Order="2">
+            <TextureRef Id="Botany.SeaweedWater" />
+            <Position X="0" Y="0.1094" Z="0" />
+        </Sprite>
+        <Sprite W="256" H="512" PivotX="0.5" PivotY="0.25" Name="Bubbles" SizeX="1" SizeY="2" Layer="Devices" Order="3">
+            <TextureRef Id="Botany.Bubbles" />
+        </Sprite>
+        <Sprite W="256" H="512" PivotX="0.5" PivotY="0.25" Name="MoreBubbles" SizeX="1" SizeY="2" Layer="Devices" Order="3">
+            <TextureRef Id="Botany.Bubbles" />
+        </Sprite>
+        <Colliders>
+            <BoxCollider IsTrigger="true">
+                <Offset X="0" Y="0.5" />
+                <Size X="1" Y="2" />
+            </BoxCollider>
+        </Colliders>
+        <PhysicsProperties Mass="1" Displacement="2" />
+        <ResourceRequirement Quantity="3">
+            <ThingRef Id="Glass"/>
+        </ResourceRequirement>
+        <ResourceRequirement Quantity="2">
+            <ThingRef Id="IronSheets"/>
+        </ResourceRequirement>
+        <ResourceRequirement Quantity="2">
+            <ThingRef Id="CopperWire"/>
+        </ResourceRequirement>
+        <SalvageLootTableRef Id="SalvageSilicaIron" />
+        <Flammability CanBurn="true" Combustibility="0.1" AutoExtinguish="0.1" DamagePerTick="0.01"/>
+        <Animation Driver="Continuous">
+            <AnimSignalRef Id="Botany.Grown" />
+            <AnimationClipRef Id="Botany.TankGrowth" />
+        </Animation>
+        <Animation Driver="Loop">
+            <AnimSignalRef Id="Running" />
+            <AnimationClipRef Id="Botany.TankMotion" />
+        </Animation>
+        <Animation Driver="Transition">
+            <AnimSignalRef Id="Botany.Flooded" />
+            <AnimationClipRef Id="Botany.TankFill" />
         </Animation>
         <InteractCells>
             <Cell X="0" Y="0" />

@@ -35,6 +35,12 @@ public sealed class PlanterDef : ManufacturingDeviceDef
     public DataRef<AnimSignalDef>? RunningSignalRef;
 
     /// <summary>
+    /// The animation signal that is 1 while the crop is seaweed, which grows under water, and 0 otherwise.
+    /// </summary>
+    [XmlElement("FloodedSignalRef")]
+    public DataRef<AnimSignalDef>? FloodedSignalRef;
+
+    /// <summary>
     /// An orange tree needs the powered planter's two tiles, so a planter that draws no power grows no oranges.
     /// </summary>
     public bool Grows(string? product) => !(NoPowerDraw && product == "Oranges");
@@ -50,6 +56,10 @@ public sealed class PlanterDef : ManufacturingDeviceDef
         if (RunningSignalRef?.Def is { } running)
         {
             into.Add(running);
+        }
+        if (FloodedSignalRef?.Def is { } flooded)
+        {
+            into.Add(flooded);
         }
     }
 }

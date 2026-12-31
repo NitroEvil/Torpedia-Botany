@@ -1,15 +1,13 @@
 id = "botany"
 name = "Torpedia Botany"
-version = "0.4.0"
+version = "0.5.0"
 version_message = """
-Saves from 0.3.1 still load.
-A planter now takes its next potato seed from its own harvest: a powered planter on a repeating potato job replants itself and leaves three potatoes per growth in its output.
-Plant potato on a deck planter can use the harvest still in that planter.
-A planter that cannot find a seed no longer repeats its Bench stopped warning.
-Oranges are unchanged: each growth still needs an orange seed.
+New: the hydroponic tank, a powered device two tiles high that grows rice and seaweed.
+Rice grows from rice seeds, which any crafting bench makes from rice. Seaweed is planted as it is, and a repeating job replants itself.
+Rice takes 72 hours and seaweed 24. Both can be changed in the mod settings.
 """
 author = "NitroEvil"
-description = "Planters that grow potatoes and oranges, and vitamins that stack to 10."
+description = "Planters that grow potatoes and oranges, a tank that grows rice and seaweed, and vitamins that stack to 10."
 assets = [
 "Data/Botany.xml",
 ]

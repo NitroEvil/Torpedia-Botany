@@ -9,6 +9,8 @@ public sealed class GrowthTimeTests
     [NotInParallel]
     [Arguments("Potatoes", "Oranges")]
     [Arguments("Oranges", "Potatoes")]
+    [Arguments("Rice", "Seaweed")]
+    [Arguments("Seaweed", "Rice")]
     public async Task Apply_sets_only_that_crops_recipe_to_the_hours_in_game_seconds(string crop, string other)
     {
         CraftingInfo target = new() { TimeSec = 2880f };

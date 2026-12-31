@@ -18,6 +18,8 @@ public sealed class Planter : ManufacturingDevice, IAnimatable
 
     private readonly int _runningSlot;
 
+    private readonly int _floodedSlot;
+
     public Planter(PlanterDef def)
         : base(def)
     {
@@ -25,6 +27,7 @@ public sealed class Planter : ManufacturingDevice, IAnimatable
         AnimSignalValues = new float[def.PublishedSignals.Length];
         _grownSlot = def.SlotOf(def.GrownSignalRef?.Def);
         _runningSlot = def.SlotOf(def.RunningSignalRef?.Def);
+        _floodedSlot = def.SlotOf(def.FloodedSignalRef?.Def);
     }
 
     public float[] AnimSignalValues { get; }
@@ -151,6 +154,10 @@ public sealed class Planter : ManufacturingDevice, IAnimatable
         if (_runningSlot >= 0)
         {
             AnimSignalValues[_runningSlot] = IsMaking ? 1f : 0f;
+        }
+        if (_floodedSlot >= 0)
+        {
+            AnimSignalValues[_floodedSlot] = product == "Seaweed" ? 1f : 0f;
         }
         string? crop = product is null ? null : "." + product;
         int shown = crop is null ? -1 : StageIndex(grown, names.Count(name => name?.EndsWith(crop, StringComparison.Ordinal) == true));

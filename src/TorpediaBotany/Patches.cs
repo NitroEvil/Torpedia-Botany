@@ -362,10 +362,16 @@ internal static class GrowthTime
 
     internal static ModSetting<int> OrangeHours = null!;
 
+    internal static ModSetting<int> RiceHours = null!;
+
+    internal static ModSetting<int> SeaweedHours = null!;
+
     private static void Postfix()
     {
         Apply("Potatoes", PotatoHours.Value);
         Apply("Oranges", OrangeHours.Value);
+        Apply("Rice", RiceHours.Value);
+        Apply("Seaweed", SeaweedHours.Value);
     }
 
     /// <summary>
