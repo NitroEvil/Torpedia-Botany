@@ -124,11 +124,11 @@ public sealed class Planter : ManufacturingDevice, IAnimatable
     protected override CraftStatus StalledStatus => Blocker == GrowthBlocker.NoPower ? CraftStatus.NeedsPower : CraftStatus.Paused;
 
     /// <summary>
-    /// The overlay sprite for a growth of <paramref name="product"/> that is <paramref name="grown"/> of the way
-    /// done: "Sprouts.{product}" for the first half, "Plants.{product}" after, none before it starts.
+    /// Which of a crop's <paramref name="stages"/> overlay sprites shows for a growth that is
+    /// <paramref name="grown"/> of the way done, counting from 0: each covers an equal share. -1 before it starts.
     /// </summary>
-    internal static string? StageSprite(string product, float grown) =>
-        grown <= 0f ? null : $"{(grown < 0.5f ? "Sprouts" : "Plants")}.{product}";
+    internal static int StageIndex(float grown, int stages) =>
+        grown <= 0f ? -1 : Math.Min(stages - 1, (int)(grown * stages));
 
     /// <summary>
     /// How much of the harvest goes back in as seed: what the next growth still lacks.
@@ -136,8 +136,8 @@ public sealed class Planter : ManufacturingDevice, IAnimatable
     internal static int SeedFromHarvest(int perGrowth, int stored, int harvest) => Math.Clamp(perGrowth - stored, 0, harvest);
 
     /// <summary>
-    /// Shows the one overlay for the growth under way and hides every other "Sprouts." and "Plants." sprite, and
-    /// passes the growth on to the animations.
+    /// Shows the one overlay for the growth under way and hides every other crop sprite, and passes the growth on
+    /// to the animations. A crop's sprites are named "{stage}.{crop}" and listed in the def in the order they grow.
     /// </summary>
     private void ShowStage()
     {
@@ -147,7 +147,6 @@ public sealed class Planter : ManufacturingDevice, IAnimatable
         }
         string? product = CurrentManufacturingTask?.PrefabName;
         float grown = product is null ? 0f : GetTimeRatio();
-        string? shown = product is null ? null : StageSprite(product, grown);
         if (_grownSlot >= 0)
         {
             AnimSignalValues[_grownSlot] = grown;
@@ -160,11 +159,16 @@ public sealed class Planter : ManufacturingDevice, IAnimatable
         {
             AnimSignalValues[_floodedSlot] = product == "Seaweed" ? 1f : 0f;
         }
+        string? crop = product is null ? null : "." + product;
+        int shown = crop is null ? -1 : StageIndex(grown, names.Count(name => name?.EndsWith(crop, StringComparison.Ordinal) == true));
+        int stage = 0;
         for (int i = 0; i < names.Length && i < sprites.Length; i++)
         {
-            if (names[i] is { } name && (name.StartsWith("Sprouts.", StringComparison.Ordinal) || name.StartsWith("Plants.", StringComparison.Ordinal)))
+            if (names[i] is { } name && name.Contains('.'))
             {
-                sprites[i].Enabled = string.Equals(name, shown, StringComparison.Ordinal);
+                bool ofCrop = crop is not null && name.EndsWith(crop, StringComparison.Ordinal);
+                sprites[i].Enabled = ofCrop && stage == shown;
+                stage += ofCrop ? 1 : 0;
             }
         }
     }

@@ -3,19 +3,18 @@ namespace TorpediaBotany.Tests;
 public sealed class PlanterCropTests
 {
     [Test]
-    [Arguments("Potatoes", 0f, null)]
-    [Arguments("Potatoes", 0.01f, "Sprouts.Potatoes")]
-    [Arguments("Potatoes", 0.49f, "Sprouts.Potatoes")]
-    [Arguments("Potatoes", 0.5f, "Plants.Potatoes")]
-    [Arguments("Oranges", 0f, null)]
-    [Arguments("Oranges", 0.25f, "Sprouts.Oranges")]
-    [Arguments("Oranges", 0.5f, "Plants.Oranges")]
-    [Arguments("Oranges", 1f, "Plants.Oranges")]
-    [Arguments("Seaweed", 0.49f, "Sprouts.Seaweed")]
-    [Arguments("Rice", 0.5f, "Plants.Rice")]
-    public async Task StageSprite_names_the_overlay_for_the_crop_and_progress(string product, float grown, string? expected)
+    [Arguments(0f, 6, -1)]
+    [Arguments(0.01f, 6, 0)]
+    [Arguments(0.16f, 6, 0)]
+    [Arguments(0.17f, 6, 1)]
+    [Arguments(0.5f, 6, 3)]
+    [Arguments(0.99f, 6, 5)]
+    [Arguments(1f, 6, 5)]
+    [Arguments(0.49f, 2, 0)]
+    [Arguments(0.5f, 2, 1)]
+    public async Task StageIndex_splits_a_growth_evenly_between_the_stages_a_crop_has(float grown, int stages, int expected)
     {
-        await Assert.That(Planter.StageSprite(product, grown)).IsEqualTo(expected);
+        await Assert.That(Planter.StageIndex(grown, stages)).IsEqualTo(expected);
     }
 
     [Test]
