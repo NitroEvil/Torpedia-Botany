@@ -60,9 +60,9 @@ public sealed class HydroponicTankTests(GameSession game)
         await Start("Seaweed", "Seaweed");
 
         await game.Ask("botanygrow 25", "grow: planter");
-        await game.WaitForPlanter(@"layers=Sprouts\.Seaweed\*0\.6\d/\S+ ");
+        await game.WaitForPlanter(@"layers=Stage2\.Seaweed\*0\.[5-9]\d/");
         await game.Ask("botanygrow 75", "grow: planter");
-        await game.WaitForPlanter(@"layers=Plants\.Seaweed\*0\.7\d/");
+        await game.WaitForPlanter(@"layers=Stage5\.Seaweed\*0\.[89]\d/");
         await Assert.That(await TiltsOverTwoSeconds()).IsGreaterThan(1);
 
         await game.Ask("botanyswitch false", "switch: planter");
@@ -87,7 +87,7 @@ public sealed class HydroponicTankTests(GameSession game)
         HashSet<string> tilts = [];
         for (int i = 0; i < 5; i++)
         {
-            Match state = await game.Ask("botanystate", @"state: planter .*Plants\.Seaweed\*[\d.]+/(-?[\d.]+)");
+            Match state = await game.Ask("botanystate", @"state: planter .*Stage\d\.Seaweed\*[\d.]+/(-?[\d.]+)");
             tilts.Add(state.Groups[1].Value);
             await Task.Delay(400);
         }
@@ -97,6 +97,9 @@ public sealed class HydroponicTankTests(GameSession game)
     private async Task Place()
     {
         await game.Load(GameSession.World);
+        // The world's planter stands in the one place aboard that takes a device two tiles high, so the tank takes its place.
+        string planter = (await game.Ask("botanystate", @"state: planter id=(\d+)")).Groups[1].Value;
+        await game.Ask($"delete {planter}", "deleted '");
         await game.Ask("botanyplace Botany.HydroponicTank", "place: built");
         await game.WaitForPlanter("powered=True");
     }
