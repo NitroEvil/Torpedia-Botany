@@ -86,6 +86,7 @@
         <DisplayName Value="Orange Seeds" />
         <PluralName Value="Orange Seeds" />
         <ItemTypeFlag Type="RawResource" />
+        <ItemTypeFlag Type="Supplies" />
         <PrefabSummary>Pips saved from an orange. A powered planter grows one into an orange tree.</PrefabSummary>
         <Crafting TimeSec="10" ItemsMade="1" Process="Crafting">
             <Resource Quantity="1">
@@ -116,6 +117,7 @@
         <DisplayName Value="Rice Seeds" />
         <PluralName Value="Rice Seeds" />
         <ItemTypeFlag Type="RawResource" />
+        <ItemTypeFlag Type="Supplies" />
         <PrefabSummary>Unhusked grains picked out for planting. A hydroponic tank grows one into a stand of rice.</PrefabSummary>
         <Crafting TimeSec="10" ItemsMade="1" Process="Crafting">
             <Resource Quantity="1">
