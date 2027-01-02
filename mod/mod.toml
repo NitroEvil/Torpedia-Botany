@@ -1,6 +1,6 @@
 id = "botany"
 name = "Torpedia Botany"
-version = "0.5.0"
+version = "0.5.1"
 version_message = """
 New: the hydroponic tank, a powered device two tiles high that grows rice and seaweed.
 Rice grows from rice seeds, which any crafting bench makes from rice. Seaweed is planted as it is, and a repeating job replants itself.
